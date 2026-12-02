@@ -1,0 +1,1706 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Steam Machine Graphics Optimizer</title>
+  <style>
+    :root {
+      --steam-darkest: #171a21;
+      --steam-navy: #1b2838;
+      --steam-panel: #1e2d3f;
+      --steam-accent-bg: #2a475e;
+      --steam-blue: #66c0f4;
+      --steam-blue-bright: #1a9fff;
+      --steam-text: #c7d5e0;
+      --steam-muted: #8f98a0;
+      --steam-green: #a4d007;
+      --steam-green-dark: #5c7e10;
+      --steam-amber: #f5b041;
+      --steam-red: #e74c3c;
+      --border: rgba(102, 192, 244, 0.18);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      background-color: var(--steam-darkest);
+      color: var(--steam-text);
+      line-height: 1.5;
+      padding: 16px;
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+    }
+
+    header {
+      background: linear-gradient(135deg, var(--steam-navy) 0%, var(--steam-accent-bg) 100%);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 20px 24px;
+      margin-bottom: 20px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .brand h1 {
+      font-size: 1.45rem;
+      font-weight: 700;
+      color: #ffffff;
+      letter-spacing: 0.2px;
+    }
+
+    .brand p {
+      font-size: 0.9rem;
+      color: var(--steam-blue);
+      margin-top: 2px;
+    }
+
+    .hw-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .hw-badge {
+      background: rgba(23, 26, 33, 0.75);
+      border: 1px solid var(--border);
+      padding: 5px 10px;
+      border-radius: 6px;
+      font-size: 0.78rem;
+      color: var(--steam-text);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 360px 1fr;
+      gap: 20px;
+    }
+
+    @media (max-width: 880px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background-color: var(--steam-navy);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 18px;
+      margin-bottom: 18px;
+    }
+
+    .card h2 {
+      font-size: 1.02rem;
+      font-weight: 600;
+      color: #ffffff;
+      margin-bottom: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    label.field-label {
+      display: block;
+      font-size: 0.84rem;
+      color: var(--steam-muted);
+      margin-bottom: 6px;
+      font-weight: 500;
+    }
+
+    select, input[type="text"], input[type="password"], textarea {
+      width: 100%;
+      background: var(--steam-darkest);
+      border: 1px solid var(--border);
+      color: #ffffff;
+      padding: 10px 12px;
+      border-radius: 6px;
+      font-size: 0.92rem;
+      outline: none;
+    }
+
+    select:focus, input:focus, textarea:focus {
+      border-color: var(--steam-blue);
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .toggle-btn {
+      flex: 1;
+      min-width: 80px;
+      background: var(--steam-darkest);
+      border: 1px solid var(--border);
+      color: var(--steam-text);
+      padding: 9px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.88rem;
+      font-weight: 500;
+      text-align: center;
+      transition: all 0.15s ease;
+    }
+
+    .toggle-btn:hover {
+      border-color: var(--steam-blue);
+    }
+
+    .toggle-btn.active {
+      background: var(--steam-accent-bg);
+      border-color: var(--steam-blue);
+      color: #ffffff;
+      font-weight: 600;
+    }
+
+    .slider-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .fps-value-pill {
+      background: var(--steam-accent-bg);
+      color: var(--steam-blue);
+      border: 1px solid var(--steam-blue);
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.92rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--steam-blue);
+      cursor: pointer;
+      height: 6px;
+    }
+
+    .quick-hz {
+      display: flex;
+      justify-content: space-between;
+      gap: 4px;
+      margin-top: 8px;
+    }
+
+    .quick-hz button {
+      flex: 1;
+      background: var(--steam-darkest);
+      border: 1px solid var(--border);
+      color: var(--steam-muted);
+      font-size: 0.76rem;
+      padding: 4px 2px;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+
+    .quick-hz button:hover, .quick-hz button.active {
+      color: #ffffff;
+      border-color: var(--steam-blue);
+      background: var(--steam-accent-bg);
+    }
+
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--steam-darkest);
+      padding: 10px 12px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      margin-top: 12px;
+      cursor: pointer;
+      font-size: 0.88rem;
+    }
+
+    .checkbox-row input {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--steam-blue);
+    }
+
+    .action-btn {
+      background: linear-gradient(90deg, var(--steam-blue-bright), var(--steam-blue));
+      color: #0e141b;
+      border: none;
+      padding: 9px 14px;
+      border-radius: 6px;
+      font-weight: 700;
+      font-size: 0.86rem;
+      cursor: pointer;
+      transition: opacity 0.15s;
+    }
+
+    .action-btn:hover {
+      opacity: 0.92;
+    }
+
+    .action-btn.secondary {
+      background: var(--steam-accent-bg);
+      color: #ffffff;
+      border: 1px solid var(--border);
+      font-weight: 500;
+    }
+
+    .action-btn.green {
+      background: linear-gradient(90deg, var(--steam-green-dark), var(--steam-green));
+      color: #111805;
+    }
+
+    .action-btn.danger {
+      background: rgba(231, 76, 60, 0.18);
+      color: #ff8a7e;
+      border: 1px solid rgba(231, 76, 60, 0.45);
+    }
+
+    .telemetry-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    @media (max-width: 560px) {
+      .telemetry-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .metric-box {
+      background: var(--steam-darkest);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px 14px;
+    }
+
+    .metric-title {
+      font-size: 0.78rem;
+      color: var(--steam-muted);
+    }
+
+    .metric-val {
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: #ffffff;
+      margin: 2px 0;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .metric-sub {
+      font-size: 0.78rem;
+      color: var(--steam-muted);
+    }
+
+    .banner {
+      border-radius: 8px;
+      padding: 14px 16px;
+      margin-bottom: 16px;
+      border-left: 4px solid var(--steam-blue);
+      background: rgba(42, 71, 94, 0.45);
+      font-size: 0.9rem;
+    }
+
+    .banner.good {
+      border-left-color: var(--steam-green);
+      background: rgba(92, 126, 16, 0.22);
+    }
+
+    .banner.warn {
+      border-left-color: var(--steam-amber);
+      background: rgba(245, 176, 65, 0.16);
+    }
+
+    .banner.bad {
+      border-left-color: var(--steam-red);
+      background: rgba(231, 76, 60, 0.18);
+    }
+
+    .banner-header {
+      font-weight: 700;
+      color: #ffffff;
+      margin-bottom: 4px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .menu-section {
+      margin-bottom: 18px;
+    }
+
+    .menu-section-title {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--steam-blue);
+      padding: 6px 10px;
+      background: rgba(23, 26, 33, 0.7);
+      border-radius: 6px;
+      margin-bottom: 8px;
+      border-left: 3px solid var(--steam-blue);
+    }
+
+    .setting-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 12px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+      gap: 12px;
+    }
+
+    .setting-row:last-child {
+      border-bottom: none;
+    }
+
+    .setting-info {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .setting-name {
+      font-size: 0.92rem;
+      font-weight: 500;
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .setting-hint {
+      font-size: 0.78rem;
+      color: var(--steam-muted);
+    }
+
+    .tag {
+      font-size: 0.7rem;
+      padding: 2px 7px;
+      border-radius: 4px;
+      font-weight: 600;
+    }
+
+    .tag-gpu { background: rgba(102, 192, 244, 0.18); color: #66c0f4; }
+    .tag-cpu { background: rgba(245, 176, 65, 0.2); color: #f5b041; }
+    .tag-vram { background: rgba(231, 76, 60, 0.22); color: #ff8a7e; }
+    .tag-upscale { background: rgba(164, 208, 7, 0.2); color: #a4d007; }
+
+    .setting-value {
+      background: var(--steam-darkest);
+      border: 1px solid var(--steam-blue);
+      color: #ffffff;
+      font-weight: 700;
+      padding: 5px 12px;
+      border-radius: 6px;
+      font-size: 0.88rem;
+      white-space: nowrap;
+    }
+
+    .upscale-note {
+      background: rgba(164, 208, 7, 0.12);
+      border: 1px solid rgba(164, 208, 7, 0.35);
+      color: #d8f08a;
+      padding: 10px 12px;
+      border-radius: 6px;
+      font-size: 0.84rem;
+      margin-top: 10px;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(10, 14, 20, 0.82);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      background: var(--steam-navy);
+      border: 1px solid var(--steam-blue);
+      border-radius: 10px;
+      max-width: 540px;
+      width: 100%;
+      padding: 20px;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    .modal h3 {
+      color: #ffffff;
+      margin-bottom: 10px;
+      font-size: 1.1rem;
+    }
+
+    .small-note {
+      font-size: 0.8rem;
+      color: var(--steam-muted);
+      margin-top: 6px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <h1>Steam Machine Graphics Optimizer</h1>
+        <p>Exakte 1:1 In-Game-Profile &amp; Echtzeit-Leistungsberechnung für SteamOS 3</p>
+      </div>
+      <div class="hw-badges">
+        <span class="hw-badge">AMD Zen 4 (6C / 12T)</span>
+        <span class="hw-badge">RDNA 3 (28 CUs)</span>
+        <span class="hw-badge">16 GB DDR5 + 8 GB GDDR6 VRAM</span>
+        <span class="hw-badge">SteamOS 3 (Nativ)</span>
+      </div>
+    </header>
+
+    <div class="grid">
+      <!-- Linke Spalte: Steuerung -->
+      <div>
+        <div class="card">
+          <h2>
+            <span>1. Spiel auswählen</span>
+            <button class="action-btn" id="openAddModalBtn">+ Neues Spiel</button>
+          </h2>
+          <label class="field-label" for="gameSelect">Bibliothek (1:1 Menü-Profile)</label>
+          <select id="gameSelect"></select>
+
+          <div id="hdPackWrapper" style="display:none;">
+            <label class="checkbox-row">
+              <input type="checkbox" id="hdPackToggle" />
+              <span>HD Texture Pack installiert (+2,4 GB VRAM)</span>
+            </label>
+          </div>
+
+          <div class="btn-row" style="margin-top: 12px;">
+            <button class="action-btn secondary" id="exportBtn" style="flex:1;">JSON Export</button>
+            <button class="action-btn secondary" id="importBtn" style="flex:1;">JSON Import</button>
+            <button class="action-btn danger" id="deleteGameBtn" style="display:none;">Löschen</button>
+          </div>
+          <input type="file" id="importFileInput" accept=".json" style="display:none;" />
+        </div>
+
+        <div class="card">
+          <h2>2. Wunsch-Ziel definieren</h2>
+
+          <label class="field-label">Ziel-Auflösung (Display-Output)</label>
+          <div class="btn-row" id="resButtons" style="margin-bottom: 16px;">
+            <button class="toggle-btn" data-res="1080p">1080p (FHD)</button>
+            <button class="toggle-btn" data-res="1440p">1440p (2K)</button>
+            <button class="toggle-btn" data-res="2160p">2160p (4K)</button>
+          </div>
+
+          <div class="slider-header">
+            <label class="field-label" for="fpsSlider" style="margin-bottom:0;">Ziel-Bildrate (Hz / FPS)</label>
+            <span class="fps-value-pill" id="fpsValueDisplay">60 FPS</span>
+          </div>
+          <input type="range" id="fpsSlider" min="30" max="144" step="1" value="60" />
+          <div class="quick-hz" id="quickHzRow">
+            <button type="button" data-hz="30">30</button>
+            <button type="button" data-hz="40">40</button>
+            <button type="button" data-hz="60">60</button>
+            <button type="button" data-hz="80">80</button>
+            <button type="button" data-hz="90">90</button>
+            <button type="button" data-hz="120">120</button>
+            <button type="button" data-hz="144">144</button>
+          </div>
+
+          <label class="field-label" style="margin-top: 16px;">Optimierungs-Fokus</label>
+          <div class="btn-row" id="focusButtons">
+            <button class="toggle-btn" data-focus="quality">Max. Bildqualität</button>
+            <button class="toggle-btn" data-focus="balanced">Ausgewogen</button>
+            <button class="toggle-btn" data-focus="fps">Stabile FPS</button>
+          </div>
+
+          <div id="upscaleControlSection" style="display:none; margin-top: 16px;">
+            <label class="field-label">In-Game Skalierung (Upscaling)</label>
+            <div class="btn-row" id="upscaleButtons">
+              <button class="toggle-btn" data-upscale="auto">Auto (Optimal)</button>
+              <button class="toggle-btn" data-upscale="native">Nativ</button>
+              <button class="toggle-btn" data-upscale="quality">Qualität</button>
+              <button class="toggle-btn" data-upscale="balanced">Balance</button>
+              <button class="toggle-btn" data-upscale="performance">Leistung</button>
+            </div>
+            <div class="upscale-note" id="upscaleTechHint"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Rechte Spalte: Ergebnisse -->
+      <div>
+        <div class="card">
+          <h2>3. Hardware-Telemetrie &amp; Realitäts-Check</h2>
+
+          <div class="telemetry-grid">
+            <div class="metric-box">
+              <div class="metric-title">Geschätzte Ø FPS</div>
+              <div class="metric-val" id="estAvgFps">--</div>
+              <div class="metric-sub" id="estLowFps">1% Lows: --</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-title">GDDR6 VRAM-Last</div>
+              <div class="metric-val" id="estVram">-- / 8.0 GB</div>
+              <div class="metric-sub" id="vramStatusText">Budget im grünen Bereich</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-title">Limitierender Faktor</div>
+              <div class="metric-val" id="bottleneckLabel" style="font-size:1.05rem;">RDNA 3 GPU</div>
+              <div class="metric-sub" id="renderModeLabel">100% Nativ (ohne System-FSR)</div>
+            </div>
+          </div>
+
+          <div class="banner" id="adviceBanner">
+            <div class="banner-header">
+              <span id="adviceTitle">Analyse läuft...</span>
+              <button class="action-btn green" id="applyFixBtn" style="display:none;">Empfehlung übernehmen</button>
+            </div>
+            <div id="adviceText"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>
+            <span>4. Optimale In-Game Grafikeinstellungen (1:1 Menü-Reihenfolge)</span>
+            <button class="action-btn secondary" id="copyChecklistBtn">Checkliste kopieren</button>
+          </h2>
+          <div id="settingsOutput"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Neues Spiel hinzufügen -->
+  <div class="modal-backdrop" id="addModal">
+    <div class="modal">
+      <h3>Neues Steam-Spiel mit 1:1 Menü-Profil anlegen</h3>
+      <p class="small-note" style="margin-bottom: 12px;">
+        Gib den Namen eines Spiels ein. Du kannst ein Profil per Gemini API-Key automatisch erstellen lassen oder direkt ein realistisches Profil aus unseren Vorlagen generieren.
+      </p>
+
+      <label class="field-label" for="newGameName">Spielname (z. B. Halo 2, Helldivers 2, Cyberpunk 2077)</label>
+      <input type="text" id="newGameName" placeholder="Spielname eingeben..." />
+
+      <label class="field-label" for="newGameEngineType" style="margin-top: 12px;">Spiel-Typ / Technik-Profil (für Offline-Generator)</label>
+      <select id="newGameEngineType">
+        <option value="modern_upscale">Moderner AAA-Titel mit AMD FSR 3 / XeSS (z. B. Helldivers 2, Cyberpunk)</option>
+        <option value="classic_native">Klassiker / Remaster ohne Upscaling (z. B. Halo 2, ältere DX11-Titel)</option>
+        <option value="heavy_openworld">CPU-lastige Open-World ohne Upscaling</option>
+      </select>
+
+      <label class="field-label" for="geminiApiKey" style="margin-top: 12px;">Optional: Gemini API-Key (für exakte KI-Menüerkennung unterwegs)</label>
+      <input type="password" id="geminiApiKey" placeholder="AIza... (leer lassen für lokalen Generator)" />
+
+      <div id="modalStatus" class="small-note" style="margin-top:10px; color: var(--steam-blue);"></div>
+
+      <div class="btn-row" style="margin-top: 16px; justify-content: flex-end;">
+        <button class="action-btn secondary" id="closeModalBtn">Abbrechen</button>
+        <button class="action-btn" id="generateGameBtn">Spielprofil erstellen</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY_GAMES = "smo_games_v4";
+      const STORAGE_KEY_PREFS = "smo_prefs_v4";
+
+      function safeGetStorage(key) {
+        try {
+          return window.localStorage.getItem(key);
+        } catch (e) {
+          return null;
+        }
+      }
+
+      function safeSetStorage(key, val) {
+        try {
+          window.localStorage.setItem(key, val);
+        } catch (e) {
+          // Sandbox fallback
+        }
+      }
+
+      // Standard-Katalog: Kingdom Come: Deliverance mit exakter 1:1 CryEngine-Menüreihenfolge
+      const DEFAULT_GAMES = [
+        {
+          id: "kcd1",
+          name: "Kingdom Come: Deliverance",
+          subtitle: "CryEngine • Kein natives FSR/DLSS • Starke CPU- & VRAM-Last",
+          builtin: true,
+          hasHdPackOption: true,
+          supportsUpscaling: false,
+          upscalingNote: "",
+          baseGpuWeight: 1.18,
+          baseCpuCapFps: 98,
+          baseVramGb: 4.9,
+          sections: [
+            {
+              title: "Anzeige & Basis-Optionen (Menü oben)",
+              settings: [
+                {
+                  name: "Auflösung",
+                  type: "resolution",
+                  tag: "gpu",
+                  tagText: "GPU-Hauptlast",
+                  hint: "Wird durch Steam Machine Display-Limit freigegeben"
+                },
+                {
+                  name: "Fenstermodus",
+                  type: "fixed",
+                  value: "Vollbild",
+                  tag: "cpu",
+                  tagText: "Frame-Pacing",
+                  hint: "Verhindert Compositor-Overhead unter SteamOS"
+                },
+                {
+                  name: "V-Sync",
+                  type: "fixed",
+                  value: "Aus (SteamOS Limiter nutzen)",
+                  tag: "cpu",
+                  tagText: "Input-Lag",
+                  hint: "FPS-Limit direkt im SteamOS Quick-Access-Menü setzen"
+                },
+                {
+                  name: "Kantenglättung",
+                  type: "levels",
+                  levels: ["Aus", "SMAA 1TX", "SMAA 2TX"],
+                  defaultIndex: 1,
+                  gpuCost: [0, 0.05, 0.12],
+                  cpuCost: [0, 0, 0],
+                  vramCost: [0, 0.1, 0.2],
+                  tag: "gpu",
+                  tagText: "GPU",
+                  hint: "SMAA 1TX bietet beste Bildruhe ohne großen FPS-Verlust"
+                },
+                {
+                  name: "Bewegungsschärfe",
+                  type: "levels",
+                  levels: ["Aus", "Objekt", "Kamera & Objekt"],
+                  defaultIndex: 0,
+                  gpuCost: [0, 0.02, 0.04],
+                  cpuCost: [0, 0, 0],
+                  vramCost: [0, 0, 0],
+                  tag: "gpu",
+                  tagText: "GPU",
+                  hint: "Aus empfohlen für klarere Kanten in Bewegung"
+                }
+              ]
+            },
+            {
+              title: "Erweiterte Grafikeinstellungen (1:1 Reihenfolge)",
+              settings: [
+                {
+                  name: "Texturen",
+                  type: "levels",
+                  levels: ["Niedrig", "Mittel", "Hoch", "Sehr hoch", "Ultra hoch"],
+                  defaultIndex: 3,
+                  gpuCost: [0.0, 0.02, 0.04, 0.06, 0.09],
+                  cpuCost: [0, 0, 0, 0, 0],
+                  vramCost: [0.0, 0.4, 0.9, 1.5, 2.2],
+                  tag: "vram",
+                  tagText: "VRAM-Fresser",
+                  hint: "Bei aktivem HD-Pack und 8 GB VRAM maximal auf 'Hoch' oder 'Sehr hoch'"
+                },
+                {
+                  name: "Objektqualität",
+                  type: "levels",
+                  levels: ["Niedrig", "Mittel", "Hoch", "Sehr hoch", "Ultra hoch"],
+                  defaultIndex: 2,
+                  gpuCost: [0.0, 0.04, 0.08, 0.14, 0.22],
+                  cpuCost: [0.0, 0.05, 0.11, 0.18, 0.26],
+                  vramCost: [0.0, 0.1, 0.2, 0.3, 0.4],
+                  tag: "cpu",
+                  tagText: "CPU & GPU",
+                  hint: "Belastet die 6 Zen-4-Kerne stark in Städten wie Rattay"
+                },
+                {
+                  name: "Spieleffekte",
+                  type: "levels",
+                  levels: ["Niedrig", "Mittel", "Hoch", "Sehr hoch", "Ultra hoch"],
+                  defaultIndex: 2,
+                  gpuCost: [0.0, 0.03, 0.06, 0.10, 0.15],
+                  cpuCost: [0.0, 0.02, 0.04, 0.06, 0.09],
+                  vramCost: [0, 0, 0.1, 0.1, 0.2],
+                  tag: "gpu",
+                  tagText: "GPU",
+                  hint: "Steuert Feuer-, Magie- und Treffereffekte"
+                },
+                {
+                  name: "Beleuchtung",
+                  type: "levels",
+                  levels: ["Niedrig", "Mittel", "Hoch", "Sehr hoch", "Ultra hoch"],
+                  defaultIndex: 2,
+                  gpuCost: [0.0, 0.06, 0.12, 0.20, 0.30],
+                  cpuCost: [0.0, 0.02, 0.04, 0.06, 0.08],
+                  vramCost: [0, 0.1, 0.2, 0.3, 0.4],
+                  tag: "gpu",
+                  tagText: "GPU-Fresser",
+                  hint: "Global Illumination kostet ab 'Sehr hoch' massiv RDNA-3-Leistung"
+                },
+                {
+                  name: "Partikel",
+                  type: "levels",
+                  levels: ["Niedrig", "Mittel", "Hoch", "Sehr hoch", "Ultra hoch"],
+                  defaultIndex: 2,
+                  gpuCost: [0.0, 0.02, 0.05, 0.09, 0.14],
+                  cpuCost: [0.0, 0.01, 0.03, 0.05, 0.08],
+                  vramCost: [0, 0, 0.1, 0.1, 0.1],
+                  tag: "gpu",
+                  tagText: "GPU",
+                  hint: "Rauch, Funken und Staub in Kämpfen"
+                },
+                {
+                  name: "Physik",
+                  type: "levels",
+                  levels: ["Niedrig", "Mittel", "Hoch", "Sehr hoch", "Ultra hoch"],
+                  defaultIndex: 2,
+                  gpuCost: [0, 0, 0.01, 0.02, 0.03],
+                  cpuCost: [0.0, 0.05, 0.12, 0.20, 0.30],
+                  vramCost: [0, 0, 0, 0, 0],
+                  tag: "cpu",
+                  tagText: "CPU-Fresser",
+                  hint: "Stoff- und Rüstungsphysik vieler NPCs lastet auf Zen 4"
+                },
+                {
+                  name: "Nachbearbeitung",
+                  type: "levels",
+                  levels: ["Niedrig", "Mittel", "Hoch", "Sehr hoch", "Ultra hoch"],
+                  defaultIndex: 3,
+                  gpuCost: [0.0, 0.03, 0.06, 0.09, 0.14],
+                  cpuCost: [0, 0, 0, 0, 0],
+                  vramCost: [0, 0, 0.1, 0.1, 0.2],
+                  tag: "gpu",
+                  tagText: "GPU",
+                  hint: "Steuert Umgebungsverdeckung (SSAO) und Tiefenunschärfe"
+                },
+                {
+                  name: "Shader-Qualität",
+                  type: "levels",
+                  levels: ["Niedrig", "Mittel", "Hoch", "Sehr hoch", "Ultra hoch"],
+                  defaultIndex: 2,
+                  gpuCost: [0.0, 0.06, 0.13, 0.22, 0.32],
+                  cpuCost: [0.0, 0.02, 0.04, 0.06, 0.09],
+                  vramCost: [0, 0.1, 0.2, 0.3, 0.4],
+                  tag: "gpu",
+                  tagText: "GPU-Fresser",
+                  hint: "Einer der teuersten Regler für Material- und Lichtberechnung"
+                },
+                {
+                  name: "Schatten",
+                  type: "levels",
+                  levels: ["Niedrig", "Mittel", "Hoch", "Sehr hoch", "Ultra hoch"],
+                  defaultIndex: 2,
+                  gpuCost: [0.0, 0.08, 0.16, 0.27, 0.38],
+                  cpuCost: [0.0, 0.03, 0.07, 0.12, 0.18],
+                  vramCost: [0, 0.1, 0.2, 0.4, 0.6],
+                  tag: "gpu",
+                  tagText: "Größter FPS-Fresser",
+                  hint: "'Mittel' oder 'Hoch' spart bis zu 25 % GPU-Last bei kaum sichtbarem Unterschied"
+                },
+                {
+                  name: "Vegetation",
+                  type: "levels",
+                  levels: ["Niedrig", "Mittel", "Hoch", "Sehr hoch", "Ultra hoch"],
+                  defaultIndex: 2,
+                  gpuCost: [0.0, 0.04, 0.09, 0.15, 0.22],
+                  cpuCost: [0.0, 0.02, 0.05, 0.08, 0.12],
+                  vramCost: [0, 0.1, 0.1, 0.2, 0.3],
+                  tag: "gpu",
+                  tagText: "GPU",
+                  hint: "Wälder und Wiesen profitieren stark von moderaten Stufen"
+                },
+                {
+                  name: "Volumetrische Effekte",
+                  type: "levels",
+                  levels: ["Aus", "Niedrig", "Mittel", "Hoch", "Sehr hoch"],
+                  defaultIndex: 1,
+                  gpuCost: [0.0, 0.07, 0.15, 0.25, 0.36],
+                  cpuCost: [0, 0, 0.01, 0.02, 0.03],
+                  vramCost: [0, 0.1, 0.2, 0.3, 0.4],
+                  tag: "gpu",
+                  tagText: "Extrem GPU-lastig",
+                  hint: "Nebel- und Lichtstrahlen auf 'Niedrig' oder 'Mittel' halten"
+                },
+                {
+                  name: "Wasser",
+                  type: "levels",
+                  levels: ["Niedrig", "Mittel", "Hoch", "Sehr hoch", "Ultra hoch"],
+                  defaultIndex: 2,
+                  gpuCost: [0.0, 0.03, 0.06, 0.10, 0.15],
+                  cpuCost: [0, 0, 0.01, 0.02, 0.03],
+                  vramCost: [0, 0, 0.1, 0.1, 0.2],
+                  tag: "gpu",
+                  tagText: "GPU",
+                  hint: "Reflexionen auf Flüssen und Teichen"
+                }
+              ]
+            },
+            {
+              title: "Sichtweite-Schieberegler (Menü unten)",
+              settings: [
+                {
+                  name: "Objekt-Sichtweite",
+                  type: "percent",
+                  min: 20,
+                  max: 100,
+                  step: 5,
+                  defaultVal: 45,
+                  gpuWeight: 0.14,
+                  cpuWeight: 0.28,
+                  tag: "cpu",
+                  tagText: "CPU-Fresser",
+                  hint: "Werte über 50 % drücken die 1% Lows in Städten massiv"
+                },
+                {
+                  name: "LOD-Sichtweite (Detailgrad)",
+                  type: "percent",
+                  min: 20,
+                  max: 100,
+                  step: 5,
+                  defaultVal: 50,
+                  gpuWeight: 0.12,
+                  cpuWeight: 0.18,
+                  tag: "cpu",
+                  tagText: "CPU & GPU",
+                  hint: "Steuert, wann Gebäude und Bäume in hohe Detailstufen wechseln"
+                },
+                {
+                  name: "Vegetations-Sichtweite",
+                  type: "percent",
+                  min: 20,
+                  max: 100,
+                  step: 5,
+                  defaultVal: 50,
+                  gpuWeight: 0.15,
+                  cpuWeight: 0.12,
+                  tag: "gpu",
+                  tagText: "GPU",
+                  hint: "50 % bietet volle Walddichte im Spielbereich ohne Fern-Overhead"
+                }
+              ]
+            }
+          ]
+        }
+      ];
+
+      let games = loadGames();
+      let prefs = loadPrefs();
+
+      function loadGames() {
+        const raw = safeGetStorage(STORAGE_KEY_GAMES);
+        if (raw) {
+          try {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+          } catch (e) {}
+        }
+        return JSON.parse(JSON.stringify(DEFAULT_GAMES));
+      }
+
+      function saveGames() {
+        safeSetStorage(STORAGE_KEY_GAMES, JSON.stringify(games));
+      }
+
+      function loadPrefs() {
+        const raw = safeGetStorage(STORAGE_KEY_PREFS);
+        const fallback = {
+          selectedGameId: "kcd1",
+          resolution: "1080p",
+          targetFps: 60,
+          focus: "balanced",
+          upscaleMode: "auto",
+          hdPack: true
+        };
+        if (raw) {
+          try {
+            return Object.assign(fallback, JSON.parse(raw));
+          } catch (e) {}
+        }
+        return fallback;
+      }
+
+      function savePrefs() {
+        safeSetStorage(STORAGE_KEY_PREFS, JSON.stringify(prefs));
+      }
+
+      // DOM Referenzen
+      const gameSelect = document.getElementById("gameSelect");
+      const hdPackWrapper = document.getElementById("hdPackWrapper");
+      const hdPackToggle = document.getElementById("hdPackToggle");
+      const deleteGameBtn = document.getElementById("deleteGameBtn");
+      const fpsSlider = document.getElementById("fpsSlider");
+      const fpsValueDisplay = document.getElementById("fpsValueDisplay");
+      const upscaleControlSection = document.getElementById("upscaleControlSection");
+      const upscaleTechHint = document.getElementById("upscaleTechHint");
+
+      let pendingFixAction = null;
+
+      function populateGameSelect() {
+        gameSelect.innerHTML = "";
+        games.forEach((g) => {
+          const opt = document.createElement("option");
+          opt.value = g.id;
+          opt.textContent = g.name;
+          gameSelect.appendChild(opt);
+        });
+        if (!games.some((g) => g.id === prefs.selectedGameId)) {
+          prefs.selectedGameId = games[0].id;
+        }
+        gameSelect.value = prefs.selectedGameId;
+      }
+
+      function syncControlsUI() {
+        const game = getCurrentGame();
+        hdPackWrapper.style.display = game.hasHdPackOption ? "block" : "none";
+        hdPackToggle.checked = !!prefs.hdPack;
+        deleteGameBtn.style.display = game.builtin ? "none" : "inline-block";
+
+        document.querySelectorAll("#resButtons .toggle-btn").forEach((btn) => {
+          btn.classList.toggle("active", btn.dataset.res === prefs.resolution);
+        });
+
+        fpsSlider.value = prefs.targetFps;
+        fpsValueDisplay.textContent = prefs.targetFps + " FPS";
+        document.querySelectorAll("#quickHzRow button").forEach((btn) => {
+          btn.classList.toggle("active", Number(btn.dataset.hz) === Number(prefs.targetFps));
+        });
+
+        document.querySelectorAll("#focusButtons .toggle-btn").forEach((btn) => {
+          btn.classList.toggle("active", btn.dataset.focus === prefs.focus);
+        });
+
+        if (game.supportsUpscaling) {
+          upscaleControlSection.style.display = "block";
+          upscaleTechHint.innerHTML = game.upscalingNote || "<strong>Empfehlung für RDNA 3 (28 CUs):</strong> AMD FSR nutzen (+10 % bis +12 % effizienter als XeSS auf AMD-Shadern).";
+          document.querySelectorAll("#upscaleButtons .toggle-btn").forEach((btn) => {
+            btn.classList.toggle("active", btn.dataset.upscale === prefs.upscaleMode);
+          });
+        } else {
+          upscaleControlSection.style.display = "none";
+        }
+      }
+
+      function getCurrentGame() {
+        return games.find((g) => g.id === prefs.selectedGameId) || games[0];
+      }
+
+      // Kern-Kalkulation für AMD RDNA 3 (28 CUs) + Zen 4 (6C/12T) + 8 GB GDDR6 VRAM
+      function calculateOptimization() {
+        const game = getCurrentGame();
+        const res = prefs.resolution;
+        const targetFps = Number(prefs.targetFps);
+        const focus = prefs.focus;
+
+        // Basis-FPS auf 28 RDNA-3-CUs bei minimalen Settings
+        const resBaseGpuFps = {
+          "1080p": 138 / game.baseGpuWeight,
+          "1440p": 94 / game.baseGpuWeight,
+          "2160p": 47 / game.baseGpuWeight
+        };
+
+        const resVramOverhead = {
+          "1080p": 0.0,
+          "1440p": 0.6,
+          "2160p": 1.4
+        };
+
+        // Upscaling-Faktor bestimmen (nur wenn das Spiel es nativ unterstützt!)
+        let activeUpscale = "native";
+        const upscaleGainMap = {
+          native: 1.0,
+          quality: 1.28,
+          balanced: 1.44,
+          performance: 1.62
+        };
+
+        if (game.supportsUpscaling) {
+          if (prefs.upscaleMode === "auto") {
+            const rawMaxFps = resBaseGpuFps[res] * 0.72;
+            if (rawMaxFps >= targetFps * 1.05 && res === "1080p") {
+              activeUpscale = "native";
+            } else if (resBaseGpuFps[res] * 0.85 * upscaleGainMap.quality >= targetFps) {
+              activeUpscale = "quality";
+            } else if (resBaseGpuFps[res] * 0.85 * upscaleGainMap.balanced >= targetFps) {
+              activeUpscale = "balanced";
+            } else {
+              activeUpscale = "performance";
+            }
+          } else {
+            activeUpscale = prefs.upscaleMode;
+          }
+        }
+
+        const upscaleMultiplier = upscaleGainMap[activeUpscale] || 1.0;
+
+        // Start-Qualitätsfaktor (0.0 = alles Minimum, 1.0 = alles Maximum)
+        let qualityFactor = focus === "quality" ? 0.85 : focus === "balanced" ? 0.62 : 0.42;
+
+        function evaluateAtFactor(qFactor) {
+          let totalGpuPenalty = 0;
+          let totalCpuPenalty = 0;
+          let totalVram = game.baseVramGb + resVramOverhead[res];
+
+          if (game.hasHdPackOption && prefs.hdPack) {
+            totalVram += 2.4;
+          }
+
+          const resolvedSections = game.sections.map((sec) => {
+            const resolvedSettings = sec.settings.map((st) => {
+              if (st.type === "resolution") {
+                const resLabel = res === "1080p" ? "1920 × 1080 (Full HD)" : res === "1440p" ? "2560 × 1440 (2K / QHD)" : "3840 × 2160 (4K UHD)";
+                return Object.assign({}, st, { resolvedValue: resLabel });
+              }
+              if (st.type === "fixed") {
+                return Object.assign({}, st, { resolvedValue: st.value });
+              }
+              if (st.type === "upscale_tech") {
+                return Object.assign({}, st, { resolvedValue: st.value });
+              }
+              if (st.type === "upscale_mode") {
+                const modeNames = {
+                  native: "Aus / Nativ (100 %)",
+                  quality: "Qualität (67 % Render-Skalierung)",
+                  balanced: "Ausgewogen (58 % Render-Skalierung)",
+                  performance: "Leistung (50 % Render-Skalierung)"
+                };
+                return Object.assign({}, st, { resolvedValue: modeNames[activeUpscale] || "Qualität" });
+              }
+              if (st.type === "levels") {
+                const maxIdx = st.levels.length - 1;
+                // VRAM-Fresser bei aktivem HD-Pack intelligent deckeln, damit 8 GB nicht überlaufen
+                let effectiveFactor = qFactor;
+                if (st.tag === "vram" && game.hasHdPackOption && prefs.hdPack && res !== "1080p") {
+                  effectiveFactor = Math.min(effectiveFactor, 0.55);
+                }
+                // Größte GPU/CPU-Fresser bei Fokus "fps" etwas stärker reduzieren
+                if (focus === "fps" && (st.tag === "gpu" || st.tag === "cpu")) {
+                  effectiveFactor *= 0.82;
+                }
+                const idx = Math.max(0, Math.min(maxIdx, Math.round(effectiveFactor * maxIdx)));
+                totalGpuPenalty += st.gpuCost[idx] || 0;
+                totalCpuPenalty += st.cpuCost[idx] || 0;
+                totalVram += st.vramCost[idx] || 0;
+                return Object.assign({}, st, { resolvedValue: st.levels[idx] });
+              }
+              if (st.type === "percent") {
+                let effectiveFactor = qFactor;
+                if (st.tag === "cpu" && targetFps >= 75) {
+                  effectiveFactor = Math.min(effectiveFactor, 0.45);
+                }
+                const rawPct = st.min + effectiveFactor * (st.max - st.min);
+                const stepped = Math.round(rawPct / st.step) * st.step;
+                const clamped = Math.max(st.min, Math.min(st.max, stepped));
+                const norm = (clamped - st.min) / (st.max - st.min || 1);
+                totalGpuPenalty += norm * (st.gpuWeight || 0.1);
+                totalCpuPenalty += norm * (st.cpuWeight || 0.15);
+                return Object.assign({}, st, { resolvedValue: clamped + " %" });
+              }
+              return Object.assign({}, st, { resolvedValue: "Standard" });
+            });
+
+            return { title: sec.title, settings: resolvedSettings };
+          });
+
+          // GPU-FPS Berechnung (mit realistischem Multiplikator)
+          const gpuLoadFactor = 1 + totalGpuPenalty * 0.62;
+          const estGpuFps = (resBaseGpuFps[res] * upscaleMultiplier) / gpuLoadFactor;
+
+          // CPU-FPS Limit auf den 6 Zen-4-Kernen
+          const cpuLoadFactor = 1 + totalCpuPenalty * 0.55;
+          const estCpuFps = game.baseCpuCapFps / cpuLoadFactor;
+
+          // VRAM-Überlauf-Strafe (wenn > 7.8 GB auf der 8-GB-Karte)
+          let vramPenaltyFactor = 1.0;
+          if (totalVram > 7.8) {
+            vramPenaltyFactor = 1 + (totalVram - 7.8) * 0.35;
+          }
+
+          const finalAvgFps = Math.round(Math.min(estGpuFps, estCpuFps) / vramPenaltyFactor);
+          const finalLowFps = Math.round(finalAvgFps * (estCpuFps < estGpuFps ? 0.74 : 0.81));
+
+          return {
+            avgFps: finalAvgFps,
+            lowFps: finalLowFps,
+            vram: Number(totalVram.toFixed(1)),
+            bottleneck: totalVram > 7.8 ? "8 GB VRAM-Limit" : estCpuFps < estGpuFps ? "Zen 4 CPU (6C/12T)" : "RDNA 3 GPU (28 CUs)",
+            sections: resolvedSections
+          };
+        }
+
+        // Iterativ den Regler-Faktor absenken, bis Ziel-FPS erreicht sind (oder Minimum 0.0 erreicht)
+        let result = evaluateAtFactor(qualityFactor);
+        while (result.avgFps < targetFps && qualityFactor > 0.02) {
+          qualityFactor = Math.max(0, qualityFactor - 0.06);
+          result = evaluateAtFactor(qualityFactor);
+        }
+
+        renderResults(game, result, activeUpscale);
+      }
+
+      function renderResults(game, result, activeUpscale) {
+        const targetFps = Number(prefs.targetFps);
+        const res = prefs.resolution;
+
+        document.getElementById("estAvgFps").textContent = result.avgFps + " FPS";
+        document.getElementById("estLowFps").textContent = "1% Lows (Städte/Last): ~" + result.lowFps + " FPS";
+        document.getElementById("estVram").textContent = result.vram.toFixed(1) + " / 8.0 GB";
+        document.getElementById("bottleneckLabel").textContent = result.bottleneck;
+
+        const vramStatus = document.getElementById("vramStatusText");
+        if (result.vram > 7.8) {
+          vramStatus.textContent = "Kritisch: VRAM-Überlauf droht!";
+          vramStatus.style.color = "#ff8a7e";
+        } else if (result.vram > 6.8) {
+          vramStatus.textContent = "Knapp – Texturen im Blick behalten";
+          vramStatus.style.color = "#f5b041";
+        } else {
+          vramStatus.textContent = "Sicher im 8-GB-Budget";
+          vramStatus.style.color = "#a4d007";
+        }
+
+        const renderModeLabel = document.getElementById("renderModeLabel");
+        if (game.supportsUpscaling && activeUpscale !== "native") {
+          const labels = { quality: "In-Game FSR Qualität", balanced: "In-Game FSR Balance", performance: "In-Game FSR Leistung" };
+          renderModeLabel.textContent = labels[activeUpscale] || "In-Game Upscaling aktiv";
+        } else {
+          renderModeLabel.textContent = "100 % Nativ (ohne System-FSR)";
+        }
+
+        // Realitäts-Check & Empfehlungs-Banner
+        const banner = document.getElementById("adviceBanner");
+        const titleEl = document.getElementById("adviceTitle");
+        const textEl = document.getElementById("adviceText");
+        const fixBtn = document.getElementById("applyFixBtn");
+        pendingFixAction = null;
+        fixBtn.style.display = "none";
+
+        if (result.vram > 7.8) {
+          banner.className = "banner bad";
+          titleEl.textContent = "Warnung: 8 GB GDDR6 VRAM werden überschritten (" + result.vram.toFixed(1) + " GB)";
+          textEl.textContent = "Auf der Steam Machine führt ein VRAM-Überlauf über den PCIe-Bus zu starken Nachladerucklern. Senke die Auflösung oder deaktiviere das HD Texture Pack.";
+          if (game.hasHdPackOption && prefs.hdPack) {
+            fixBtn.style.display = "inline-block";
+            fixBtn.textContent = "HD-Pack deaktivieren";
+            pendingFixAction = () => {
+              prefs.hdPack = false;
+              savePrefs();
+              syncControlsUI();
+              calculateOptimization();
+            };
+          } else if (res !== "1080p") {
+            fixBtn.style.display = "inline-block";
+            fixBtn.textContent = "Auf 1080p wechseln";
+            pendingFixAction = () => {
+              prefs.resolution = "1080p";
+              savePrefs();
+              syncControlsUI();
+              calculateOptimization();
+            };
+          }
+        } else if (result.avgFps >= targetFps) {
+          banner.className = "banner good";
+          titleEl.textContent = "Ziel erreicht: ~" + result.avgFps + " FPS in " + res + " stabil machbar";
+          textEl.textContent = "Die 28 RDNA-3-CUs und 6 Zen-4-Kerne packen dein Wunsch-Ziel von " + targetFps + " Hz mit den unten aufgeführten Einstellungen zuverlässig.";
+        } else if (result.avgFps >= targetFps * 0.85) {
+          banner.className = "banner warn";
+          titleEl.textContent = "Knapp unter Ziel: ~" + result.avgFps + " FPS statt " + targetFps + " FPS";
+          textEl.textContent = "Selbst mit stark reduzierten Reglern erreicht die Steam Machine in " + res + " etwa " + result.avgFps + " FPS. Für durchgehend konstante " + targetFps + " Hz empfiehlt sich der Wechsel auf eine niedrigere Auflösung.";
+          if (res === "2160p" || res === "1440p") {
+            const nextRes = res === "2160p" ? "1440p" : "1080p";
+            fixBtn.style.display = "inline-block";
+            fixBtn.textContent = "Auf " + nextRes + " wechseln";
+            pendingFixAction = () => {
+              prefs.resolution = nextRes;
+              savePrefs();
+              syncControlsUI();
+              calculateOptimization();
+            };
+          }
+        } else {
+          banner.className = "banner bad";
+          const altRes = res === "2160p" ? (targetFps >= 90 ? "1080p" : "1440p") : "1080p";
+          titleEl.textContent = res + " + " + targetFps + " FPS übersteigt das Hardware-Limit (~" + result.avgFps + " FPS)";
+          textEl.textContent = game.supportsUpscaling
+            ? "Da selbst mit In-Game-Upscaling auf den 28 RDNA-3-CUs keine " + targetFps + " FPS in " + res + " drin sind, solltest du auf " + altRes + " wechseln."
+            : "Da dieses Spiel kein natives FSR/DLSS besitzt und die Steam Machine rein nativ rendert, sind " + targetFps + " FPS in " + res + " nicht erreichbar. Empfehlung: Auf " + altRes + " wechseln.";
+          if (res !== "1080p") {
+            fixBtn.style.display = "inline-block";
+            fixBtn.textContent = "Auf " + altRes + " wechseln";
+            pendingFixAction = () => {
+              prefs.resolution = altRes;
+              savePrefs();
+              syncControlsUI();
+              calculateOptimization();
+            };
+          } else if (targetFps > 60) {
+            fixBtn.style.display = "inline-block";
+            fixBtn.textContent = "Auf 60 Hz anpassen";
+            pendingFixAction = () => {
+              prefs.targetFps = 60;
+              savePrefs();
+              syncControlsUI();
+              calculateOptimization();
+            };
+          }
+        }
+
+        // 1:1 Menü-Einstellungen rendern
+        const out = document.getElementById("settingsOutput");
+        out.innerHTML = "";
+
+        result.sections.forEach((sec) => {
+          const secDiv = document.createElement("div");
+          secDiv.className = "menu-section";
+
+          const titleDiv = document.createElement("div");
+          titleDiv.className = "menu-section-title";
+          titleDiv.textContent = sec.title;
+          secDiv.appendChild(titleDiv);
+
+          sec.settings.forEach((st) => {
+            const row = document.createElement("div");
+            row.className = "setting-row";
+
+            const tagClass =
+              st.tag === "cpu" ? "tag-cpu" :
+              st.tag === "vram" ? "tag-vram" :
+              st.tag === "upscale" ? "tag-upscale" : "tag-gpu";
+
+            row.innerHTML = `
+              <div class="setting-info">
+                <div class="setting-name">
+                  <span>${escapeHtml(st.name)}</span>
+                  <span class="tag ${tagClass}">${escapeHtml(st.tagText || "GPU")}</span>
+                </div>
+                <div class="setting-hint">${escapeHtml(st.hint || "")}</div>
+              </div>
+              <div class="setting-value">${escapeHtml(st.resolvedValue)}</div>
+            `;
+            secDiv.appendChild(row);
+          });
+
+          out.appendChild(secDiv);
+        });
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      // Event Listeners
+      gameSelect.addEventListener("change", () => {
+        prefs.selectedGameId = gameSelect.value;
+        savePrefs();
+        syncControlsUI();
+        calculateOptimization();
+      });
+
+      hdPackToggle.addEventListener("change", () => {
+        prefs.hdPack = hdPackToggle.checked;
+        savePrefs();
+        calculateOptimization();
+      });
+
+      document.querySelectorAll("#resButtons .toggle-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          prefs.resolution = btn.dataset.res;
+          savePrefs();
+          syncControlsUI();
+          calculateOptimization();
+        });
+      });
+
+      fpsSlider.addEventListener("input", () => {
+        prefs.targetFps = Number(fpsSlider.value);
+        fpsValueDisplay.textContent = prefs.targetFps + " FPS";
+        document.querySelectorAll("#quickHzRow button").forEach((btn) => {
+          btn.classList.toggle("active", Number(btn.dataset.hz) === prefs.targetFps);
+        });
+        savePrefs();
+        calculateOptimization();
+      });
+
+      document.querySelectorAll("#quickHzRow button").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          prefs.targetFps = Number(btn.dataset.hz);
+          savePrefs();
+          syncControlsUI();
+          calculateOptimization();
+        });
+      });
+
+      document.querySelectorAll("#focusButtons .toggle-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          prefs.focus = btn.dataset.focus;
+          savePrefs();
+          syncControlsUI();
+          calculateOptimization();
+        });
+      });
+
+      document.querySelectorAll("#upscaleButtons .toggle-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          prefs.upscaleMode = btn.dataset.upscale;
+          savePrefs();
+          syncControlsUI();
+          calculateOptimization();
+        });
+      });
+
+      document.getElementById("applyFixBtn").addEventListener("click", () => {
+        if (typeof pendingFixAction === "function") {
+          pendingFixAction();
+        }
+      });
+
+      document.getElementById("copyChecklistBtn").addEventListener("click", () => {
+        const game = getCurrentGame();
+        const rows = document.querySelectorAll("#settingsOutput .setting-row");
+        let lines = [`Steam Machine Einstellungen – ${game.name} (${prefs.resolution} @ ${prefs.targetFps} FPS):`, ""];
+        rows.forEach((r) => {
+          const name = r.querySelector(".setting-name span").textContent;
+          const val = r.querySelector(".setting-value").textContent;
+          lines.push(`• ${name}: ${val}`);
+        });
+        const text = lines.join("\n");
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(() => {
+            const btn = document.getElementById("copyChecklistBtn");
+            btn.textContent = "Kopiert!";
+            setTimeout(() => (btn.textContent = "Checkliste kopieren"), 1600);
+          });
+        }
+      });
+
+      // Spiel löschen
+      deleteGameBtn.addEventListener("click", () => {
+        const game = getCurrentGame();
+        if (game.builtin) return;
+        games = games.filter((g) => g.id !== game.id);
+        saveGames();
+        prefs.selectedGameId = games[0].id;
+        savePrefs();
+        populateGameSelect();
+        syncControlsUI();
+        calculateOptimization();
+      });
+
+      // JSON Export / Import
+      document.getElementById("exportBtn").addEventListener("click", () => {
+        const blob = new Blob([JSON.stringify(games, null, 2)], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "steam-machine-spiele.json";
+        a.click();
+        URL.revokeObjectURL(url);
+      });
+
+      document.getElementById("importBtn").addEventListener("click", () => {
+        document.getElementById("importFileInput").click();
+      });
+
+      document.getElementById("importFileInput").addEventListener("change", (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          try {
+            const imported = JSON.parse(ev.target.result);
+            if (Array.isArray(imported) && imported.length > 0) {
+              games = imported;
+              saveGames();
+              prefs.selectedGameId = games[0].id;
+              savePrefs();
+              populateGameSelect();
+              syncControlsUI();
+              calculateOptimization();
+            }
+          } catch (err) {
+            alert("Ungültige JSON-Datei.");
+          }
+        };
+        reader.readAsText(file);
+      });
+
+      // Modal: Neues Spiel anlegen
+      const addModal = document.getElementById("addModal");
+      const modalStatus = document.getElementById("modalStatus");
+
+      document.getElementById("openAddModalBtn").addEventListener("click", () => {
+        modalStatus.textContent = "";
+        document.getElementById("newGameName").value = "";
+        addModal.classList.add("open");
+      });
+
+      document.getElementById("closeModalBtn").addEventListener("click", () => {
+        addModal.classList.remove("open");
+      });
+
+      document.getElementById("generateGameBtn").addEventListener("click", async () => {
+        const name = document.getElementById("newGameName").value.trim();
+        const type = document.getElementById("newGameEngineType").value;
+        const apiKey = document.getElementById("geminiApiKey").value.trim();
+
+        if (!name) {
+          modalStatus.textContent = "Bitte gib zuerst einen Spielnamen ein.";
+          return;
+        }
+
+        const btn = document.getElementById("generateGameBtn");
+        btn.disabled = true;
+        modalStatus.textContent = "Erstelle 1:1 Menü-Profil für " + name + "...";
+
+        let createdGame = null;
+
+        if (apiKey) {
+          try {
+            const prompt = `Erstelle ein exaktes JSON-Grafikprofil für das PC-Spiel "${name}" für eine Steam Machine (AMD RDNA 3 28 CUs, Zen 4 6C/12T, 8 GB VRAM).
+            Regeln:
+            1. Liste die echten In-Game-Grafikeinstellungen in der exakten 1:1 Reihenfolge von oben nach unten auf.
+            2. Prüfe genau, ob das Spiel natives Upscaling (FSR/XeSS/DLSS) unterstützt. Wenn nein, setze "supportsUpscaling": false.
+            3. Antworte ausschließlich mit validem JSON ohne Markdown-Codeblöcke in genau diesem Schema:
+            {
+              "name": "${name}",
+              "supportsUpscaling": true/false,
+              "upscalingNote": "Hinweis zu FSR vs XeSS falls unterstützt, sonst leer",
+              "baseGpuWeight": 1.0,
+              "baseCpuCapFps": 120,
+              "baseVramGb": 4.5,
+              "sections": [
+                {
+                  "title": "Anzeige & Grafik (1:1 Reihenfolge)",
+                  "settings": [
+                    {
+                      "name": "Reglername",
+                      "type": "levels",
+                      "levels": ["Niedrig", "Mittel", "Hoch", "Ultra"],
+                      "defaultIndex": 2,
+                      "gpuCost": [0, 0.08, 0.18, 0.3],
+                      "cpuCost": [0, 0.02, 0.05, 0.09],
+                      "vramCost": [0, 0.2, 0.4, 0.7],
+                      "tag": "gpu",
+                      "tagText": "GPU",
+                      "hint": "Kurze Erklärung"
+                    }
+                  ]
+                }
+              ]
+            }`;
+
+            const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                contents: [{ parts: [{ text: prompt }] }]
+              })
+            });
+            const data = await resp.json();
+            const rawText = data.candidates[0].content.parts[0].text.replace(/```json|```/g, "").trim();
+            const parsed = JSON.parse(rawText);
+            parsed.id = "custom_" + Date.now();
+            parsed.builtin = false;
+            parsed.hasHdPackOption = false;
+            createdGame = parsed;
+          } catch (e) {
+            modalStatus.textContent = "API-Abruf fehlgeschlagen – nutze stattdessen lokalen Profil-Generator...";
+          }
+        }
+
+        if (!createdGame) {
+          createdGame = buildFallbackProfile(name, type);
+        }
+
+        games.push(createdGame);
+        saveGames();
+        prefs.selectedGameId = createdGame.id;
+        savePrefs();
+        populateGameSelect();
+        syncControlsUI();
+        calculateOptimization();
+
+        btn.disabled = false;
+        addModal.classList.remove("open");
+      });
+
+      function buildFallbackProfile(name, type) {
+        const isModern = type === "modern_upscale";
+        const isOpenWorld = type === "heavy_openworld";
+
+        const baseSettings = [
+          {
+            name: "Bildschirmauflösung",
+            type: "resolution",
+            tag: "gpu",
+            tagText: "GPU-Hauptlast",
+            hint: "Wird durch SteamOS Display-Ausgabe begrenzt"
+          },
+          {
+            name: "Anzeigemodus",
+            type: "fixed",
+            value: "Vollbild",
+            tag: "cpu",
+            tagText: "Frame-Pacing",
+            hint: "Optimal für SteamOS Gamescope"
+          },
+          {
+            name: "V-Sync",
+            type: "fixed",
+            value: "Aus (SteamOS Limiter)",
+            tag: "cpu",
+            tagText: "Input-Lag",
+            hint: "Über SteamOS Schnellmenü begrenzen"
+          }
+        ];
+
+        if (isModern) {
+          baseSettings.push(
+            {
+              name: "Upscaling-Methode",
+              type: "upscale_tech",
+              value: "AMD FSR 3 (Empfohlen)",
+              tag: "upscale",
+              tagText: "+10 % vs. XeSS",
+              hint: "Nutzt RDNA-3-Shader effizienter als Intel XeSS"
+            },
+            {
+              name: "Render-Skalierung",
+              type: "upscale_mode",
+              tag: "upscale",
+              tagText: "FPS-Boost",
+              hint: "Wird dynamisch an dein Hz-Ziel angepasst"
+            }
+          );
+        } else {
+          baseSettings.push({
+            name: "Kantenglättung",
+            type: "levels",
+            levels: ["Aus", "FXAA / SMAA", "TAA / MSAA 4x"],
+            defaultIndex: 1,
+            gpuCost: [0, 0.04, 0.14],
+            cpuCost: [0, 0, 0],
+            vramCost: [0, 0.1, 0.3],
+            tag: "gpu",
+            tagText: "GPU",
+            hint: "Natives Rendering ohne Upscaling"
+          });
+        }
+
+        const detailSettings = [
+          {
+            name: "Texturqualität",
+            type: "levels",
+            levels: ["Niedrig", "Mittel", "Hoch", "Ultra"],
+            defaultIndex: 2,
+            gpuCost: [0, 0.02, 0.05, 0.08],
+            cpuCost: [0, 0, 0, 0],
+            vramCost: [0, 0.5, 1.2, 2.1],
+            tag: "vram",
+            tagText: "VRAM",
+            hint: "Abgestimmt auf die 8 GB GDDR6 VRAM"
+          },
+          {
+            name: "Schattenqualität",
+            type: "levels",
+            levels: ["Niedrig", "Mittel", "Hoch", "Ultra"],
+            defaultIndex: 2,
+            gpuCost: [0, 0.09, 0.20, 0.34],
+            cpuCost: [0, 0.03, 0.07, 0.12],
+            vramCost: [0, 0.1, 0.3, 0.5],
+            tag: "gpu",
+            tagText: "FPS-Fresser",
+            hint: "Größter Hebel für stabile Frame-Times"
+          },
+          {
+            name: "Beleuchtung & Reflexionen",
+            type: "levels",
+            levels: ["Niedrig", "Mittel", "Hoch", "Ultra"],
+            defaultIndex: 2,
+            gpuCost: [0, 0.08, 0.18, 0.30],
+            cpuCost: [0, 0.02, 0.04, 0.07],
+            vramCost: [0, 0.1, 0.2, 0.4],
+            tag: "gpu",
+            tagText: "GPU",
+            hint: "Hohe Last auf RDNA-3-Recheneinheiten"
+          },
+          {
+            name: "Volumetrischer Nebel / Effekte",
+            type: "levels",
+            levels: ["Niedrig", "Mittel", "Hoch", "Ultra"],
+            defaultIndex: 1,
+            gpuCost: [0, 0.07, 0.16, 0.28],
+            cpuCost: [0, 0.01, 0.02, 0.04],
+            vramCost: [0, 0.1, 0.2, 0.3],
+            tag: "gpu",
+            tagText: "GPU-Fresser",
+            hint: "Mittel oder Niedrig bringt deutliche Leistungsreserven"
+          },
+          {
+            name: "Geometrie & Sichtweite",
+            type: "levels",
+            levels: ["Niedrig", "Mittel", "Hoch", "Ultra"],
+            defaultIndex: 2,
+            gpuCost: [0, 0.05, 0.11, 0.19],
+            cpuCost: [0, 0.05, 0.13, 0.22],
+            vramCost: [0, 0.1, 0.2, 0.3],
+            tag: "cpu",
+            tagText: "CPU & GPU",
+            hint: "Entlastet die 6 Zen-4-Kerne in großen Arealen"
+          }
+        ];
+
+        return {
+          id: "custom_" + Date.now(),
+          name: name,
+          builtin: false,
+          hasHdPackOption: false,
+          supportsUpscaling: isModern,
+          upscalingNote: isModern
+            ? "<strong>Empfehlung für Steam Machine (RDNA 3):</strong> Wähle im Spiel <strong>AMD FSR 3</strong> statt Intel XeSS – auf den 28 RDNA-3-CUs liefert FSR ca. <strong>+10 % mehr FPS</strong>."
+            : "",
+          baseGpuWeight: isModern ? 1.15 : isOpenWorld ? 1.12 : 0.72,
+          baseCpuCapFps: isModern ? 115 : isOpenWorld ? 105 : 144,
+          baseVramGb: isModern ? 5.1 : isOpenWorld ? 4.8 : 3.4,
+          sections: [
+            { title: "Anzeige & Skalierung (Menü oben)", settings: baseSettings },
+            { title: "Grafikqualität (1:1 Reihenfolge)", settings: detailSettings }
+          ]
+        };
+      }
+
+      // Initialisierung starten
+      populateGameSelect();
+      syncControlsUI();
+      calculateOptimization();
+    })();
+  </script>
+</body>
+</html>
