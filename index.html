@@ -83,7 +83,7 @@
 
     .grid {
       display: grid;
-      grid-template-columns: 360px 1fr;
+      grid-template-columns: 365px 1fr;
       gap: 20px;
     }
 
@@ -120,7 +120,7 @@
       font-weight: 500;
     }
 
-    select, input[type="text"], input[type="password"], textarea {
+    select, input[type="text"] {
       width: 100%;
       background: var(--steam-darkest);
       border: 1px solid var(--border);
@@ -131,7 +131,7 @@
       outline: none;
     }
 
-    select:focus, input:focus, textarea:focus {
+    select:focus, input:focus {
       border-color: var(--steam-blue);
     }
 
@@ -143,14 +143,14 @@
 
     .toggle-btn {
       flex: 1;
-      min-width: 80px;
+      min-width: 78px;
       background: var(--steam-darkest);
       border: 1px solid var(--border);
       color: var(--steam-text);
-      padding: 9px 10px;
+      padding: 9px 8px;
       border-radius: 6px;
       cursor: pointer;
-      font-size: 0.88rem;
+      font-size: 0.84rem;
       font-weight: 500;
       text-align: center;
       transition: all 0.15s ease;
@@ -249,11 +249,6 @@
 
     .action-btn:hover {
       opacity: 0.92;
-    }
-
-    .action-btn:disabled {
-      opacity: 0.5;
-      cursor: not-allowed;
     }
 
     .action-btn.secondary {
@@ -448,11 +443,9 @@
       background: var(--steam-navy);
       border: 1px solid var(--steam-blue);
       border-radius: 10px;
-      max-width: 540px;
+      max-width: 500px;
       width: 100%;
       padding: 20px;
-      max-height: 90vh;
-      overflow-y: auto;
     }
 
     .modal h3 {
@@ -473,7 +466,7 @@
     <header>
       <div class="brand">
         <h1>Steam Machine Graphics Optimizer</h1>
-        <p>Exakte 1:1 In-Game-Profile &amp; Echtzeit-Leistungsberechnung für SteamOS 3</p>
+        <p>Feste 1:1 In-Game-Profile &amp; Echtzeit-Leistungsberechnung für SteamOS 3</p>
       </div>
       <div class="hw-badges">
         <span class="hw-badge">AMD Zen 4 (6C / 12T)</span>
@@ -484,14 +477,13 @@
     </header>
 
     <div class="grid">
-      <!-- Linke Spalte: Steuerung -->
       <div>
         <div class="card">
           <h2>
             <span>1. Spiel auswählen</span>
-            <button class="action-btn" id="openAddModalBtn">+ Neues Spiel</button>
+            <button class="action-btn" id="openAddModalBtn">+ Eigenes Spiel</button>
           </h2>
-          <label class="field-label" for="gameSelect">Bibliothek (1:1 Menü-Profile)</label>
+          <label class="field-label" for="gameSelect">Fester Katalog (1:1 Menü-Reihenfolge)</label>
           <select id="gameSelect"></select>
 
           <div id="hdPackWrapper" style="display:none;">
@@ -542,12 +534,13 @@
           </div>
 
           <div id="upscaleControlSection" style="display:none; margin-top: 16px;">
-            <label class="field-label">In-Game Skalierung (Upscaling)</label>
+            <label class="field-label">Skalierung / Renderskalierung</label>
             <div class="btn-row" id="upscaleButtons">
-              <button class="toggle-btn" data-upscale="auto">Auto (Optimal)</button>
+              <button class="toggle-btn" data-upscale="auto">Auto</button>
               <button class="toggle-btn" data-upscale="native">Nativ</button>
+              <button class="toggle-btn" data-upscale="ultra_quality">Ultra-Qualität</button>
               <button class="toggle-btn" data-upscale="quality">Qualität</button>
-              <button class="toggle-btn" data-upscale="balanced">Balance</button>
+              <button class="toggle-btn" data-upscale="balanced">Ausbalanciert</button>
               <button class="toggle-btn" data-upscale="performance">Leistung</button>
             </div>
             <div class="upscale-note" id="upscaleTechHint"></div>
@@ -555,7 +548,6 @@
         </div>
       </div>
 
-      <!-- Rechte Spalte: Ergebnisse -->
       <div>
         <div class="card">
           <h2>3. Hardware-Telemetrie &amp; Realitäts-Check</h2>
@@ -589,7 +581,7 @@
 
         <div class="card">
           <h2>
-            <span>4. Optimale In-Game Grafikeinstellungen (1:1 Menü-Reihenfolge)</span>
+            <span>4. Optimale In-Game Einstellungen (1:1 Menü-Reihenfolge)</span>
             <button class="action-btn secondary" id="copyChecklistBtn">Checkliste kopieren</button>
           </h2>
           <div id="settingsOutput"></div>
@@ -598,41 +590,35 @@
     </div>
   </div>
 
-  <!-- Modal: Neues Spiel hinzufügen -->
+  <!-- Lokaler Platzhalter-Dialog ohne externe KI-Abrufe -->
   <div class="modal-backdrop" id="addModal">
     <div class="modal">
-      <h3>Neues Steam-Spiel mit komplettem 1:1 Menü-Profil anlegen</h3>
+      <h3>Lokales Platzhalter-Profil anlegen</h3>
       <p class="small-note" style="margin-bottom: 12px;">
-        Mit einem kostenlosen Gemini API-Key liest die KI sämtliche echten Grafik-Menüpunkte des Spiels in der richtigen Reihenfolge aus. Ohne Key erstellt der Generator automatisch ein vollständiges 14-Punkte-Profil.
+        Legt sofort lokal ein Basis-Profil an. Für echte, exakt geprüfte Spiele mit 1:1 Menü-Reihenfolge pflegen wir die Titel fest im Katalog ein.
       </p>
 
-      <label class="field-label" for="newGameName">Spielname (z. B. Cyberpunk 2077, Halo 2, The Witcher 3)</label>
-      <input type="text" id="newGameName" placeholder="Spielname eingeben..." />
+      <label class="field-label" for="newGameName">Spielname</label>
+      <input type="text" id="newGameName" placeholder="Name des Spiels..." />
 
-      <label class="field-label" for="geminiApiKey" style="margin-top: 12px;">Gemini API-Key (wird lokal gespeichert für echte KI-Menüerkennung)</label>
-      <input type="password" id="geminiApiKey" placeholder="AIza... (für vollständige KI-Menüanalyse)" />
-
-      <label class="field-label" for="newGameEngineType" style="margin-top: 12px;">Fallback-Vorlage (falls kein API-Key hinterlegt ist)</label>
-      <select id="newGameEngineType">
-        <option value="modern_upscale">Moderner AAA-Titel mit Upscaling (FSR / XeSS)</option>
-        <option value="classic_native">Klassiker / Remaster ohne Upscaling (z. B. Halo 2)</option>
-        <option value="heavy_openworld">CPU-lastige Open-World ohne Upscaling</option>
+      <label class="field-label" for="newGameBaseType" style="margin-top: 12px;">Grundlast</label>
+      <select id="newGameBaseType">
+        <option value="medium">Mittel (Standard-Profil)</option>
+        <option value="heavy">Hoch (Anspruchsvoll)</option>
+        <option value="light">Niedrig (Leichtgewichtig)</option>
       </select>
-
-      <div id="modalStatus" class="small-note" style="margin-top:10px; color: var(--steam-blue);"></div>
 
       <div class="btn-row" style="margin-top: 16px; justify-content: flex-end;">
         <button class="action-btn secondary" id="closeModalBtn">Abbrechen</button>
-        <button class="action-btn" id="generateGameBtn">Komplettes Spielprofil erstellen</button>
+        <button class="action-btn" id="createLocalGameBtn">Anlegen</button>
       </div>
     </div>
   </div>
 
   <script>
     (function () {
-      const STORAGE_KEY_GAMES = "smo_games_v5";
-      const STORAGE_KEY_PREFS = "smo_prefs_v5";
-      const STORAGE_KEY_API = "smo_gemini_key_v1";
+      const STORAGE_KEY_GAMES = "smo_games_fixed_v1";
+      const STORAGE_KEY_PREFS = "smo_prefs_fixed_v1";
 
       function safeGetStorage(key) {
         try {
@@ -648,8 +634,38 @@
         } catch (e) {}
       }
 
-      // Standard-Katalog mit exakten 1:1 In-Game-Menüs
-      const DEFAULT_GAMES = [
+      function makeLvl(name, levels, defaultIndex, gpuCost, cpuCost, vramCost, tag, tagText, hint) {
+        return {
+          name,
+          type: "levels",
+          levels,
+          defaultIndex,
+          gpuCost,
+          cpuCost,
+          vramCost,
+          tag,
+          tagText,
+          hint
+        };
+      }
+
+      function makePct(name, min, max, step, defaultVal, gpuWeight, cpuWeight, tag, tagText, hint) {
+        return {
+          name,
+          type: "percent",
+          min,
+          max,
+          step,
+          defaultVal,
+          gpuWeight,
+          cpuWeight,
+          tag,
+          tagText,
+          hint
+        };
+      }
+
+      const CATALOG_GAMES = [
         {
           id: "kcd1",
           name: "Kingdom Come: Deliverance",
@@ -664,36 +680,36 @@
             {
               title: "Anzeige & Basis-Optionen (Menü oben)",
               settings: [
-                { name: "Auflösung", type: "resolution", tag: "gpu", tagText: "GPU-Hauptlast", hint: "Wird durch Steam Machine Display-Limit freigegeben" },
-                { name: "Fenstermodus", type: "fixed", value: "Vollbild", tag: "cpu", tagText: "Frame-Pacing", hint: "Verhindert Compositor-Overhead unter SteamOS" },
-                { name: "V-Sync", type: "fixed", value: "Aus (SteamOS Limiter nutzen)", tag: "cpu", tagText: "Input-Lag", hint: "FPS-Limit direkt im SteamOS Quick-Access-Menü setzen" },
-                { name: "Kantenglättung", type: "levels", levels: ["Aus", "SMAA 1TX", "SMAA 2TX"], defaultIndex: 1, gpuCost: [0, 0.05, 0.12], cpuCost: [0, 0, 0], vramCost: [0, 0.1, 0.2], tag: "gpu", tagText: "GPU", hint: "SMAA 1TX bietet beste Bildruhe ohne großen FPS-Verlust" },
-                { name: "Bewegungsschärfe", type: "levels", levels: ["Aus", "Objekt", "Kamera & Objekt"], defaultIndex: 0, gpuCost: [0, 0.02, 0.04], cpuCost: [0, 0, 0], vramCost: [0, 0, 0], tag: "gpu", tagText: "GPU", hint: "Aus empfohlen für klarere Kanten in Bewegung" }
+                { name: "Auflösung", type: "resolution", tag: "gpu", tagText: "GPU-Hauptlast", hint: "Ausgabeauflösung über die Steam Machine" },
+                { name: "Fenstermodus", type: "fixed", value: "Vollbild", tag: "cpu", tagText: "Frame-Pacing", hint: "Verhindert zusätzlichen Compositor-Overhead unter SteamOS" },
+                { name: "V-Sync", type: "fixed", value: "Aus (SteamOS Limiter nutzen)", tag: "cpu", tagText: "Input-Lag", hint: "Framerate direkt im SteamOS Quick-Access-Menü begrenzen" },
+                makeLvl("Kantenglättung", ["Aus", "SMAA 1TX", "SMAA 2TX"], 1, [0, 0.05, 0.12], [0, 0, 0], [0, 0.1, 0.2], "gpu", "GPU", "SMAA 1TX bietet saubere Kanten bei geringem Leistungsbedarf"),
+                makeLvl("Bewegungsschärfe", ["Aus", "Objekt", "Kamera & Objekt"], 0, [0, 0.02, 0.04], [0, 0, 0], [0, 0, 0], "gpu", "GPU", "Aus für klareres Bild bei schnellen Kameraschwenks")
               ]
             },
             {
               title: "Erweiterte Grafikeinstellungen (1:1 Reihenfolge)",
               settings: [
-                { name: "Texturen", type: "levels", levels: ["Niedrig", "Mittel", "Hoch", "Sehr hoch", "Ultra hoch"], defaultIndex: 3, gpuCost: [0.0, 0.02, 0.04, 0.06, 0.09], cpuCost: [0, 0, 0, 0, 0], vramCost: [0.0, 0.4, 0.9, 1.5, 2.2], tag: "vram", tagText: "VRAM-Fresser", hint: "Bei aktivem HD-Pack und 8 GB VRAM maximal auf 'Hoch' oder 'Sehr hoch'" },
-                { name: "Objektqualität", type: "levels", levels: ["Niedrig", "Mittel", "Hoch", "Sehr hoch", "Ultra hoch"], defaultIndex: 2, gpuCost: [0.0, 0.04, 0.08, 0.14, 0.22], cpuCost: [0.0, 0.05, 0.11, 0.18, 0.26], vramCost: [0.0, 0.1, 0.2, 0.3, 0.4], tag: "cpu", tagText: "CPU & GPU", hint: "Belastet die 6 Zen-4-Kerne stark in Städten wie Rattay" },
-                { name: "Spieleffekte", type: "levels", levels: ["Niedrig", "Mittel", "Hoch", "Sehr hoch", "Ultra hoch"], defaultIndex: 2, gpuCost: [0.0, 0.03, 0.06, 0.10, 0.15], cpuCost: [0.0, 0.02, 0.04, 0.06, 0.09], vramCost: [0, 0, 0.1, 0.1, 0.2], tag: "gpu", tagText: "GPU", hint: "Steuert Feuer-, Magie- und Treffereffekte" },
-                { name: "Beleuchtung", type: "levels", levels: ["Niedrig", "Mittel", "Hoch", "Sehr hoch", "Ultra hoch"], defaultIndex: 2, gpuCost: [0.0, 0.06, 0.12, 0.20, 0.30], cpuCost: [0.0, 0.02, 0.04, 0.06, 0.08], vramCost: [0, 0.1, 0.2, 0.3, 0.4], tag: "gpu", tagText: "GPU-Fresser", hint: "Global Illumination kostet ab 'Sehr hoch' massiv RDNA-3-Leistung" },
-                { name: "Partikel", type: "levels", levels: ["Niedrig", "Mittel", "Hoch", "Sehr hoch", "Ultra hoch"], defaultIndex: 2, gpuCost: [0.0, 0.02, 0.05, 0.09, 0.14], cpuCost: [0.0, 0.01, 0.03, 0.05, 0.08], vramCost: [0, 0, 0.1, 0.1, 0.1], tag: "gpu", tagText: "GPU", hint: "Rauch, Funken und Staub in Kämpfen" },
-                { name: "Physik", type: "levels", levels: ["Niedrig", "Mittel", "Hoch", "Sehr hoch", "Ultra hoch"], defaultIndex: 2, gpuCost: [0, 0, 0.01, 0.02, 0.03], cpuCost: [0.0, 0.05, 0.12, 0.20, 0.30], vramCost: [0, 0, 0, 0, 0], tag: "cpu", tagText: "CPU-Fresser", hint: "Stoff- und Rüstungsphysik vieler NPCs lastet auf Zen 4" },
-                { name: "Nachbearbeitung", type: "levels", levels: ["Niedrig", "Mittel", "Hoch", "Sehr hoch", "Ultra hoch"], defaultIndex: 3, gpuCost: [0.0, 0.03, 0.06, 0.09, 0.14], cpuCost: [0, 0, 0, 0, 0], vramCost: [0, 0, 0.1, 0.1, 0.2], tag: "gpu", tagText: "GPU", hint: "Steuert Umgebungsverdeckung (SSAO) und Tiefenunschärfe" },
-                { name: "Shader-Qualität", type: "levels", levels: ["Niedrig", "Mittel", "Hoch", "Sehr hoch", "Ultra hoch"], defaultIndex: 2, gpuCost: [0.0, 0.06, 0.13, 0.22, 0.32], cpuCost: [0.0, 0.02, 0.04, 0.06, 0.09], vramCost: [0, 0.1, 0.2, 0.3, 0.4], tag: "gpu", tagText: "GPU-Fresser", hint: "Einer der teuersten Regler für Material- und Lichtberechnung" },
-                { name: "Schatten", type: "levels", levels: ["Niedrig", "Mittel", "Hoch", "Sehr hoch", "Ultra hoch"], defaultIndex: 2, gpuCost: [0.0, 0.08, 0.16, 0.27, 0.38], cpuCost: [0.0, 0.03, 0.07, 0.12, 0.18], vramCost: [0, 0.1, 0.2, 0.4, 0.6], tag: "gpu", tagText: "Größter FPS-Fresser", hint: "'Mittel' oder 'Hoch' spart bis zu 25 % GPU-Last bei kaum sichtbarem Unterschied" },
-                { name: "Vegetation", type: "levels", levels: ["Niedrig", "Mittel", "Hoch", "Sehr hoch", "Ultra hoch"], defaultIndex: 2, gpuCost: [0.0, 0.04, 0.09, 0.15, 0.22], cpuCost: [0.0, 0.02, 0.05, 0.08, 0.12], vramCost: [0, 0.1, 0.1, 0.2, 0.3], tag: "gpu", tagText: "GPU", hint: "Wälder und Wiesen profitieren stark von moderaten Stufen" },
-                { name: "Volumetrische Effekte", type: "levels", levels: ["Aus", "Niedrig", "Mittel", "Hoch", "Sehr hoch"], defaultIndex: 1, gpuCost: [0.0, 0.07, 0.15, 0.25, 0.36], cpuCost: [0, 0, 0.01, 0.02, 0.03], vramCost: [0, 0.1, 0.2, 0.3, 0.4], tag: "gpu", tagText: "Extrem GPU-lastig", hint: "Nebel- und Lichtstrahlen auf 'Niedrig' oder 'Mittel' halten" },
-                { name: "Wasser", type: "levels", levels: ["Niedrig", "Mittel", "Hoch", "Sehr hoch", "Ultra hoch"], defaultIndex: 2, gpuCost: [0.0, 0.03, 0.06, 0.10, 0.15], cpuCost: [0, 0, 0.01, 0.02, 0.03], vramCost: [0, 0, 0.1, 0.1, 0.2], tag: "gpu", tagText: "GPU", hint: "Reflexionen auf Flüssen und Teichen" }
+                makeLvl("Texturen", ["Niedrig", "Mittel", "Hoch", "Sehr hoch", "Ultra hoch"], 3, [0, 0.02, 0.04, 0.06, 0.09], [0, 0, 0, 0, 0], [0, 0.4, 0.9, 1.5, 2.2], "vram", "VRAM-Fresser", "Bei HD Texture Pack und 8 GB VRAM auf 'Hoch' oder 'Sehr hoch' halten"),
+                makeLvl("Objektqualität", ["Niedrig", "Mittel", "Hoch", "Sehr hoch", "Ultra hoch"], 2, [0, 0.04, 0.08, 0.14, 0.22], [0, 0.05, 0.11, 0.18, 0.26], [0, 0.1, 0.2, 0.3, 0.4], "cpu", "CPU & GPU", "Belastet die 6 Zen-4-Kerne besonders in großen Städten"),
+                makeLvl("Spieleffekte", ["Niedrig", "Mittel", "Hoch", "Sehr hoch", "Ultra hoch"], 2, [0, 0.03, 0.06, 0.10, 0.15], [0, 0.02, 0.04, 0.06, 0.09], [0, 0, 0.1, 0.1, 0.2], "gpu", "GPU", "Steuert Feuer-, Funken- und Treffereffekte"),
+                makeLvl("Beleuchtung", ["Niedrig", "Mittel", "Hoch", "Sehr hoch", "Ultra hoch"], 2, [0, 0.06, 0.12, 0.20, 0.30], [0, 0.02, 0.04, 0.06, 0.08], [0, 0.1, 0.2, 0.3, 0.4], "gpu", "GPU-Fresser", "Kostet in hohen Stufen spürbar GPU-Reserven"),
+                makeLvl("Partikel", ["Niedrig", "Mittel", "Hoch", "Sehr hoch", "Ultra hoch"], 2, [0, 0.02, 0.05, 0.09, 0.14], [0, 0.01, 0.03, 0.05, 0.08], [0, 0, 0.1, 0.1, 0.1], "gpu", "GPU", "Wirkt sich bei Rauch und Kämpfen aus"),
+                makeLvl("Physik", ["Niedrig", "Mittel", "Hoch", "Sehr hoch", "Ultra hoch"], 2, [0, 0, 0.01, 0.02, 0.03], [0, 0.05, 0.12, 0.20, 0.30], [0, 0, 0, 0, 0], "cpu", "CPU-Fresser", "NPC- und Stoffphysik lastet auf der Zen-4-CPU"),
+                makeLvl("Nachbearbeitung", ["Niedrig", "Mittel", "Hoch", "Sehr hoch", "Ultra hoch"], 3, [0, 0.03, 0.06, 0.09, 0.14], [0, 0, 0, 0, 0], [0, 0, 0.1, 0.1, 0.2], "gpu", "GPU", "SSAO und Nachbearbeitungseffekte"),
+                makeLvl("Shader-Qualität", ["Niedrig", "Mittel", "Hoch", "Sehr hoch", "Ultra hoch"], 2, [0, 0.06, 0.13, 0.22, 0.32], [0, 0.02, 0.04, 0.06, 0.09], [0, 0.1, 0.2, 0.3, 0.4], "gpu", "GPU-Fresser", "Hohe Material- und Shader-Last auf RDNA 3"),
+                makeLvl("Schatten", ["Niedrig", "Mittel", "Hoch", "Sehr hoch", "Ultra hoch"], 2, [0, 0.08, 0.16, 0.27, 0.38], [0, 0.03, 0.07, 0.12, 0.18], [0, 0.1, 0.2, 0.4, 0.6], "gpu", "Größter FPS-Fresser", "'Mittel' oder 'Hoch' spart deutlich GPU-Zeit"),
+                makeLvl("Vegetation", ["Niedrig", "Mittel", "Hoch", "Sehr hoch", "Ultra hoch"], 2, [0, 0.04, 0.09, 0.15, 0.22], [0, 0.02, 0.05, 0.08, 0.12], [0, 0.1, 0.1, 0.2, 0.3], "gpu", "GPU", "Wälder und Wiesen außerhalb von Städten"),
+                makeLvl("Volumetrische Effekte", ["Aus", "Niedrig", "Mittel", "Hoch", "Sehr hoch"], 1, [0, 0.07, 0.15, 0.25, 0.36], [0, 0, 0.01, 0.02, 0.03], [0, 0.1, 0.2, 0.3, 0.4], "gpu", "Extrem GPU-lastig", "Nebel und Lichtstrahlen stark auf die FPS"),
+                makeLvl("Wasser", ["Niedrig", "Mittel", "Hoch", "Sehr hoch", "Ultra hoch"], 2, [0, 0.03, 0.06, 0.10, 0.15], [0, 0, 0.01, 0.02, 0.03], [0, 0, 0.1, 0.1, 0.2], "gpu", "GPU", "Wasseroberflächen und Reflexionen")
               ]
             },
             {
               title: "Sichtweite-Schieberegler (Menü unten)",
               settings: [
-                { name: "Objekt-Sichtweite", type: "percent", min: 20, max: 100, step: 5, defaultVal: 45, gpuWeight: 0.14, cpuWeight: 0.28, tag: "cpu", tagText: "CPU-Fresser", hint: "Werte über 50 % drücken die 1% Lows in Städten massiv" },
-                { name: "LOD-Sichtweite (Detailgrad)", type: "percent", min: 20, max: 100, step: 5, defaultVal: 50, gpuWeight: 0.12, cpuWeight: 0.18, tag: "cpu", tagText: "CPU & GPU", hint: "Steuert, wann Gebäude und Bäume in hohe Detailstufen wechseln" },
-                { name: "Vegetations-Sichtweite", type: "percent", min: 20, max: 100, step: 5, defaultVal: 50, gpuWeight: 0.15, cpuWeight: 0.12, tag: "gpu", tagText: "GPU", hint: "50 % bietet volle Walddichte im Spielbereich ohne Fern-Overhead" }
+                makePct("Objekt-Sichtweite", 20, 100, 5, 45, 0.14, 0.28, "cpu", "CPU-Fresser", "Hohe Werte drücken die 1% Lows in Städten"),
+                makePct("LOD-Sichtweite (Detailgrad)", 20, 100, 5, 50, 0.12, 0.18, "cpu", "CPU & GPU", "Detailstufen für Gebäude und Objekte in der Ferne"),
+                makePct("Vegetations-Sichtweite", 20, 100, 5, 50, 0.15, 0.12, "gpu", "GPU", "Sichtweite von Bäumen, Büschen und Gras")
               ]
             }
           ]
@@ -704,43 +720,259 @@
           builtin: true,
           hasHdPackOption: false,
           supportsUpscaling: true,
-          upscalingNote: "<strong>Empfehlung für Steam Machine (RDNA 3):</strong> Helldivers 2 nutzt intern ein eigenes Spatial-Upscaling (Render-Skalierung). Auf den 28 RDNA-3-CUs liefert <strong>Ultra-Qualität</strong> oder <strong>Qualität</strong> das beste Verhältnis aus Schärfe und hohen FPS.",
-          baseGpuWeight: 1.14,
-          baseCpuCapFps: 106,
+          upscalingNote: "<strong>Anzeige &amp; Skalierung (RDNA 3 / 28 CUs):</strong> Unterstützt inzwischen <strong>FSR 4</strong> bzw. FSR-Upscaling und Renderskalierungs-Stufen (<em>Nativ, Ultra-Qualität, Qualität, Ausbalanciert, Leistung</em>) direkt im Anzeige-Menü. Für RDNA 3 empfiehlt sich FSR (vor XeSS) mit moderater Skalierung statt Übersampling.",
+          baseGpuWeight: 1.15,
+          baseCpuCapFps: 105,
           baseVramGb: 5.2,
           sections: [
             {
-              title: "Reiter: Anzeige (1:1 Menü-Reihenfolge)",
+              title: "Reiter: Anzeige (1:1 Reihenfolge)",
               settings: [
                 { name: "Auflösung", type: "resolution", tag: "gpu", tagText: "GPU-Hauptlast", hint: "Ausgabeauflösung der Steam Machine" },
-                { name: "Render-Skalierung", type: "upscale_mode", tag: "upscale", tagText: "Wichtigster FPS-Hebel", hint: "Steuert die interne Render-Auflösung vor dem Upscaling" },
-                { name: "Anzeigemodus", type: "fixed", value: "Vollbild", tag: "cpu", tagText: "Frame-Pacing", hint: "Minimiert Eingabeverzögerung unter SteamOS" },
-                { name: "V-Sync", type: "fixed", value: "Aus (SteamOS Limiter)", tag: "cpu", tagText: "Input-Lag", hint: "Framerate über SteamOS Quick-Access-Menü begrenzen" }
+                { name: "Anzeigemodus", type: "fixed", value: "Vollbild", tag: "cpu", tagText: "Frame-Pacing", hint: "Saubere Exklusiv-/Vollbildausgabe unter SteamOS" },
+                { name: "Renderskalierung", type: "upscale_mode", tag: "upscale", tagText: "Skalierungsstufe", hint: "Nativ, Ultra-Qualität, Qualität, Ausbalanciert oder Leistung" },
+                { name: "Upscaling / Kantenglättung (FSR 4 / TAA)", type: "upscale_tech", value: "FSR 4 / TAA (kein Übersampling)", tag: "upscale", tagText: "RDNA-3-Empfehlung", hint: "Auf 28 RDNA-3-CUs effizienter als Übersampling" },
+                { name: "V-Sync", type: "fixed", value: "Aus (SteamOS Limiter)", tag: "cpu", tagText: "Input-Lag", hint: "Bildrate über SteamOS begrenzen" }
               ]
             },
             {
-              title: "Reiter: Grafik (1:1 Menü-Reihenfolge von oben nach unten)",
+              title: "Reiter: Grafik (1:1 Reihenfolge)",
               settings: [
-                { name: "Bewegungsunschärfe", type: "percent", min: 0, max: 100, step: 25, defaultVal: 0, gpuWeight: 0.03, cpuWeight: 0, tag: "gpu", tagText: "GPU", hint: "0 % für maximale Übersicht in hektischen Gefechten" },
-                { name: "Tiefenschärfe", type: "levels", levels: ["Aus", "Ein"], defaultIndex: 0, gpuCost: [0, 0.03], cpuCost: [0, 0], vramCost: [0, 0], tag: "gpu", tagText: "GPU", hint: "Aus verhindert unscharfe Hintergründe beim Zielen" },
-                { name: "Bloom", type: "levels", levels: ["Aus", "Ein"], defaultIndex: 1, gpuCost: [0, 0.02], cpuCost: [0, 0], vramCost: [0, 0], tag: "gpu", tagText: "GPU", hint: "Kostet kaum Leistung und erhält Lichtstimmung" },
-                { name: "Schärfe", type: "percent", min: 0, max: 100, step: 5, defaultVal: 75, gpuWeight: 0.01, cpuWeight: 0, tag: "upscale", tagText: "Bildschärfe", hint: "75 % gleicht weichere Kanten bei Render-Skalierung perfekt aus" },
-                { name: "Texturqualität", type: "levels", levels: ["Niedrig", "Mittel", "Hoch", "Ultra"], defaultIndex: 2, gpuCost: [0, 0.02, 0.04, 0.07], cpuCost: [0, 0, 0, 0], vramCost: [0, 0.5, 1.2, 2.3], tag: "vram", tagText: "VRAM-Fresser", hint: "'Hoch' bleibt sicher im 8 GB GDDR6 VRAM Budget (Ultra braucht > 8,5 GB)" },
-                { name: "Objektdetail", type: "levels", levels: ["Niedrig", "Mittel", "Hoch"], defaultIndex: 1, gpuCost: [0, 0.05, 0.11], cpuCost: [0, 0.06, 0.14], vramCost: [0, 0.1, 0.2], tag: "cpu", tagText: "CPU & GPU", hint: "Beeinflusst Geometrie-Komplexität bei großen Gegnerhorden" },
-                { name: "Renderdistanz", type: "levels", levels: ["Niedrig", "Mittel", "Hoch", "Ultra"], defaultIndex: 2, gpuCost: [0, 0.05, 0.10, 0.18], cpuCost: [0, 0.05, 0.12, 0.20], vramCost: [0, 0.1, 0.2, 0.3], tag: "cpu", tagText: "CPU-Fresser", hint: "Mittel oder Hoch hält die 6 Zen-4-Kerne auf Stufe 7–9 stabil" },
-                { name: "Schattenqualität", type: "levels", levels: ["Niedrigst", "Niedrig", "Mittel", "Hoch", "Ultra"], defaultIndex: 2, gpuCost: [0, 0.05, 0.11, 0.20, 0.31], cpuCost: [0, 0.02, 0.05, 0.09, 0.14], vramCost: [0, 0.1, 0.2, 0.3, 0.5], tag: "gpu", tagText: "Großer FPS-Fresser", hint: "'Mittel' bietet beste Balance auf den 28 RDNA-3-CUs" },
-                { name: "Partikelqualität", type: "levels", levels: ["Niedrigst", "Niedrig", "Mittel", "Hoch", "Ultra"], defaultIndex: 2, gpuCost: [0, 0.04, 0.09, 0.16, 0.25], cpuCost: [0, 0.02, 0.05, 0.09, 0.14], vramCost: [0, 0, 0.1, 0.2, 0.3], tag: "gpu", tagText: "Explosionen", hint: "Verhindert FPS-Einbrüche bei Orbital-Schlägen" },
-                { name: "Reflexionsqualität", type: "levels", levels: ["Niedrigst", "Niedrig", "Mittel", "Hoch"], defaultIndex: 1, gpuCost: [0, 0.05, 0.12, 0.22], cpuCost: [0, 0.01, 0.02, 0.04], vramCost: [0, 0.1, 0.2, 0.3], tag: "gpu", tagText: "GPU-Fresser", hint: "Niedrig spart deutlich GPU-Last auf nassen Planeten" },
-                { name: "Space-Qualität", type: "levels", levels: ["Niedrig", "Hoch"], defaultIndex: 1, gpuCost: [0, 0.02], cpuCost: [0, 0], vramCost: [0, 0.1], tag: "gpu", tagText: "GPU", hint: "Hintergrund-Planeten & Orbit – kaum Einfluss auf FPS" },
-                { name: "Umgebungsverdeckung", type: "levels", levels: ["Aus", "Ein"], defaultIndex: 1, gpuCost: [0, 0.07], cpuCost: [0, 0], vramCost: [0, 0.1], tag: "gpu", tagText: "GPU", hint: "Sorgt für realistische Kontaktschatten im Gelände" },
-                { name: "Screen-Space Global Illumination", type: "levels", levels: ["Aus", "Ein"], defaultIndex: 0, gpuCost: [0, 0.15], cpuCost: [0, 0.02], vramCost: [0, 0.1], tag: "gpu", tagText: "Extrem GPU-lastig", hint: "Ausschalten bringt sofort +12 bis +15 % mehr FPS" },
-                { name: "Vegetations- und Gerölldichte", type: "levels", levels: ["Niedrig", "Mittel", "Hoch"], defaultIndex: 1, gpuCost: [0, 0.05, 0.11], cpuCost: [0, 0.04, 0.09], vramCost: [0, 0.1, 0.2], tag: "gpu", tagText: "GPU", hint: "Mittel verhindert Drop in dichten Dschungel-Biomen" },
-                { name: "Terrainqualität", type: "levels", levels: ["Niedrig", "Mittel", "Hoch", "Ultra"], defaultIndex: 2, gpuCost: [0, 0.03, 0.06, 0.11], cpuCost: [0, 0.01, 0.02, 0.04], vramCost: [0, 0.1, 0.2, 0.3], tag: "gpu", tagText: "GPU", hint: "Bodendetails und Krater-Geometrie" },
-                { name: "Volumetrischer Nebel", type: "levels", levels: ["Niedrigst", "Niedrig", "Mittel", "Hoch"], defaultIndex: 1, gpuCost: [0, 0.06, 0.14, 0.24], cpuCost: [0, 0.01, 0.02, 0.03], vramCost: [0, 0.1, 0.2, 0.3], tag: "gpu", tagText: "Größter FPS-Fresser", hint: "'Niedrig' spart enorm viel Leistung auf Sporen-Planeten" },
-                { name: "Volumetrische Wolken", type: "levels", levels: ["Niedrigst", "Niedrig", "Mittel", "Hoch"], defaultIndex: 1, gpuCost: [0, 0.05, 0.11, 0.19], cpuCost: [0, 0, 0.01, 0.02], vramCost: [0, 0.1, 0.2, 0.3], tag: "gpu", tagText: "GPU-Fresser", hint: "Niedrig sieht fast identisch aus und schont RDNA 3" },
-                { name: "Beleuchtungsqualität", type: "levels", levels: ["Niedrig", "Mittel", "Hoch"], defaultIndex: 1, gpuCost: [0, 0.06, 0.14], cpuCost: [0, 0.02, 0.04], vramCost: [0, 0.1, 0.2], tag: "gpu", tagText: "GPU", hint: "Mittel verhindert Einbrüche bei vielen Lichtquellen" },
-                { name: "Kantenglättung", type: "levels", levels: ["Aus", "Ein"], defaultIndex: 1, gpuCost: [0, 0.04], cpuCost: [0, 0], vramCost: [0, 0.1], tag: "gpu", tagText: "GPU", hint: "TAA glättet feine Strukturen sauber" },
-                { name: "Asynchrones Computing", type: "levels", levels: ["Aus", "Ein"], defaultIndex: 1, gpuCost: [0, -0.04], cpuCost: [0, 0], vramCost: [0, 0], tag: "upscale", tagText: "RDNA-3-Bonus", hint: "Auf AMD RDNA 3 unbedingt 'Ein' lassen (+4 % Gratis-Leistung)" }
+                makePct("Bewegungsunschärfe", 0, 100, 25, 0, 0.03, 0, "gpu", "GPU", "0 % für klare Sicht bei schnellen Bewegungen"),
+                makeLvl("Tiefenschärfe", ["Aus", "Ein"], 0, [0, 0.03], [0, 0], [0, 0], "gpu", "GPU", "Aus für schärfere Hintergründe"),
+                makeLvl("Bloom", ["Aus", "Ein"], 1, [0, 0.02], [0, 0], [0, 0], "gpu", "GPU", "Geringer Einfluss auf die FPS"),
+                makePct("Schärfe", 0, 100, 5, 75, 0.01, 0, "upscale", "Bildschärfe", "Gleicht weichere Kanten bei aktiver Skalierung aus"),
+                makeLvl("Texturqualität", ["Niedrig", "Mittel", "Hoch", "Ultra"], 2, [0, 0.02, 0.04, 0.07], [0, 0, 0, 0], [0, 0.5, 1.2, 2.3], "vram", "VRAM-Fresser", "Auf 'Hoch' achten, damit der 8-GB-VRAM nicht überläuft"),
+                makeLvl("Objektdetail", ["Niedrig", "Mittel", "Hoch"], 1, [0, 0.05, 0.11], [0, 0.06, 0.14], [0, 0.1, 0.2], "cpu", "CPU & GPU", "Beeinflusst Geometrie bei vielen Gegnern"),
+                makeLvl("Renderdistanz", ["Niedrig", "Mittel", "Hoch", "Ultra"], 2, [0, 0.05, 0.10, 0.18], [0, 0.05, 0.12, 0.20], [0, 0.1, 0.2, 0.3], "cpu", "CPU-Fresser", "Wirkt auf Sichtweite und Zen-4-CPU"),
+                makeLvl("Schattenqualität", ["Niedrigst", "Niedrig", "Mittel", "Hoch", "Ultra"], 2, [0, 0.05, 0.11, 0.20, 0.31], [0, 0.02, 0.05, 0.09, 0.14], [0, 0.1, 0.2, 0.3, 0.5], "gpu", "FPS-Fresser", "'Mittel' bietet ein gutes Verhältnis aus Optik und FPS"),
+                makeLvl("Partikelqualität", ["Niedrigst", "Niedrig", "Mittel", "Hoch", "Ultra"], 2, [0, 0.04, 0.09, 0.16, 0.25], [0, 0.02, 0.05, 0.09, 0.14], [0, 0, 0.1, 0.2, 0.3], "gpu", "GPU & CPU", "Wichtig bei Explosionen und Effekten"),
+                makeLvl("Reflexionsqualität", ["Niedrigst", "Niedrig", "Mittel", "Hoch"], 1, [0, 0.05, 0.12, 0.22], [0, 0.01, 0.02, 0.04], [0, 0.1, 0.2, 0.3], "gpu", "GPU-Fresser", "Kostet auf feuchten/metallischen Flächen spürbar Leistung"),
+                makeLvl("Space-Qualität", ["Niedrig", "Hoch"], 1, [0, 0.02], [0, 0], [0, 0.1], "gpu", "GPU", "Orbit- und Weltraumdarstellung"),
+                makeLvl("Umgebungsverdeckung", ["Aus", "Ein"], 1, [0, 0.07], [0, 0], [0, 0.1], "gpu", "GPU", "Kontaktschatten zwischen Objekten"),
+                makeLvl("Screen-Space Global Illumination", ["Aus", "Ein"], 0, [0, 0.15], [0, 0.02], [0, 0.1], "gpu", "Extrem GPU-lastig", "Deaktivieren spart deutlich GPU-Leistung"),
+                makeLvl("Vegetations- und Gerölldichte", ["Niedrig", "Mittel", "Hoch"], 1, [0, 0.05, 0.11], [0, 0.04, 0.09], [0, 0.1, 0.2], "gpu", "GPU", "Bewachsung und Geröll auf Planeten"),
+                makeLvl("Terrainqualität", ["Niedrig", "Mittel", "Hoch", "Ultra"], 2, [0, 0.03, 0.06, 0.11], [0, 0.01, 0.02, 0.04], [0, 0.1, 0.2, 0.3], "gpu", "GPU", "Boden- und Geländestruktur"),
+                makeLvl("Volumetrischer Nebel", ["Niedrigst", "Niedrig", "Mittel", "Hoch"], 1, [0, 0.06, 0.14, 0.24], [0, 0.01, 0.02, 0.03], [0, 0.1, 0.2, 0.3], "gpu", "FPS-Fresser", "Dichter Nebel belastet die GPU stark"),
+                makeLvl("Volumetrische Wolken", ["Niedrigst", "Niedrig", "Mittel", "Hoch"], 1, [0, 0.05, 0.11, 0.19], [0, 0, 0.01, 0.02], [0, 0.1, 0.2, 0.3], "gpu", "GPU-Fresser", "Wolkenschichten in höheren Stufen GPU-intensiv"),
+                makeLvl("Beleuchtungsqualität", ["Niedrig", "Mittel", "Hoch"], 1, [0, 0.06, 0.14], [0, 0.02, 0.04], [0, 0.1, 0.2], "gpu", "GPU", "Lichtquellen und Lichtstimmung"),
+                makeLvl("Kantenglättung", ["Aus", "Ein"], 1, [0, 0.04], [0, 0], [0, 0.1], "gpu", "GPU", "Glättet feine Kanten"),
+                makeLvl("Asynchrones Computing", ["Aus", "Ein"], 1, [0, -0.04], [0, 0], [0, 0], "upscale", "RDNA-3-Bonus", "Auf RDNA 3 aktiv lassen")
+              ]
+            }
+          ]
+        },
+        {
+          id: "sons_of_the_forest",
+          name: "Sons of the Forest",
+          builtin: true,
+          hasHdPackOption: false,
+          supportsUpscaling: true,
+          upscalingNote: "<strong>Skalierung &amp; Bildqualität:</strong> Über dynamische Skalierung / FSR lässt sich die GPU-Last auf den 28 RDNA-3-CUs gut abfedern; in dichten Wäldern helfen zusätzlich Schatten, Gras und Sichtweite.",
+          baseGpuWeight: 1.12,
+          baseCpuCapFps: 102,
+          baseVramGb: 4.8,
+          sections: [
+            {
+              title: "Anzeige (1:1 Reihenfolge)",
+              settings: [
+                { name: "Auflösung", type: "resolution", tag: "gpu", tagText: "GPU-Hauptlast", hint: "Ausgabeauflösung der Steam Machine" },
+                { name: "Vollbildmodus", type: "fixed", value: "Exklusiver Vollbildmodus", tag: "cpu", tagText: "Frame-Pacing", hint: "Saubere Ausgabe ohne Fenstermodus-Overhead" },
+                { name: "V-Sync", type: "fixed", value: "Aus (SteamOS Limiter)", tag: "cpu", tagText: "Input-Lag", hint: "FPS-Begrenzung über SteamOS" }
+              ]
+            },
+            {
+              title: "Qualität (1:1 Reihenfolge)",
+              settings: [
+                makeLvl("Sichtweite", ["Ultra niedrig", "Niedrig", "Mittel", "Hoch", "Ultra"], 2, [0, 0.04, 0.09, 0.16, 0.24], [0, 0.04, 0.09, 0.16, 0.24], [0, 0.1, 0.2, 0.3, 0.4], "cpu", "CPU & GPU", "Beeinflusst Wald- und Basis-Sichtweite"),
+                makeLvl("Umgebungsverdeckung", ["Aus", "Niedrig", "Mittel", "Hoch", "Ultra"], 2, [0, 0.03, 0.06, 0.10, 0.15], [0, 0, 0, 0, 0], [0, 0.1, 0.1, 0.2, 0.2], "gpu", "GPU", "Kontaktschatten im Unterholz"),
+                makeLvl("Nebelqualität", ["Aus", "Niedrig", "Mittel", "Hoch", "Ultra"], 1, [0, 0.04, 0.08, 0.14, 0.20], [0, 0, 0.01, 0.02, 0.03], [0, 0.1, 0.1, 0.2, 0.2], "gpu", "GPU", "Waldnebel und Atmosphärendichte"),
+                makeLvl("Anisotrope Texturen", ["Aus", "Ein"], 1, [0, 0.02], [0, 0], [0, 0.1], "gpu", "GPU", "Schärfere Texturen in flachem Winkel"),
+                makeLvl("Schattenqualität", ["Ultra niedrig", "Niedrig", "Mittel", "Hoch", "Ultra"], 2, [0, 0.05, 0.11, 0.19, 0.29], [0, 0.02, 0.05, 0.09, 0.14], [0, 0.1, 0.2, 0.3, 0.4], "gpu", "FPS-Fresser", "Schatten im Wald und rund um Basen"),
+                makeLvl("Wolken", ["Niedrig", "Mittel", "Hoch", "Ultra"], 1, [0, 0.04, 0.09, 0.15], [0, 0, 0.01, 0.02], [0, 0.1, 0.1, 0.2], "gpu", "GPU", "Himmels- und Wolkendarstellung"),
+                makeLvl("Gras", ["Niedrig", "Mittel", "Hoch", "Ultra"], 2, [0, 0.05, 0.11, 0.19], [0, 0.03, 0.07, 0.12], [0, 0.1, 0.1, 0.2], "gpu", "GPU & CPU", "Grasdichte auf Lichtungen und Wiesen"),
+                makeLvl("Wasser", ["Niedrig", "Mittel", "Hoch", "Ultra"], 2, [0, 0.02, 0.05, 0.09], [0, 0, 0.01, 0.02], [0, 0.1, 0.1, 0.2], "gpu", "GPU", "Flüsse, Seen und Küsten"),
+                makeLvl("Parallaxe-Distanz", ["Niedrig", "Mittel", "Hoch", "Ultra"], 2, [0, 0.03, 0.06, 0.10], [0, 0.01, 0.02, 0.04], [0, 0, 0.1, 0.1], "gpu", "GPU", "Oberflächentiefe auf Distanz"),
+                makeLvl("Billboard-Qualität", ["Niedrig", "Mittel", "Hoch", "Ultra"], 2, [0, 0.03, 0.06, 0.10], [0, 0.02, 0.04, 0.07], [0, 0.1, 0.1, 0.2], "gpu", "GPU", "Entfernte Baum- und Objekt-Billboards"),
+                makeLvl("Texturauflösung", ["Achtel", "Viertel", "Halb", "Voll"], 2, [0, 0.02, 0.04, 0.07], [0, 0, 0, 0], [0, 0.4, 1.0, 1.9], "vram", "VRAM", "Achtet auf das 8-GB-VRAM-Budget")
+              ]
+            },
+            {
+              title: "Features & Stil (1:1 Reihenfolge)",
+              settings: [
+                makeLvl("Kantenglättung", ["Aus", "TAA"], 1, [0, 0.04], [0, 0], [0, 0.1], "gpu", "GPU", "TAA glättet Kanten und Blätter"),
+                { name: "Skalierung / Dynamische Auflösung", type: "upscale_mode", tag: "upscale", tagText: "Skalierung", hint: "Unterstützt Skalierung zur Entlastung der GPU" },
+                makeLvl("Bloom", ["Aus", "Ein"], 1, [0, 0.02], [0, 0], [0, 0], "gpu", "GPU", "Leichter Lichtschein"),
+                makeLvl("Screen-Space-Reflexionen", ["Aus", "Ein"], 1, [0, 0.05], [0, 0], [0, 0.1], "gpu", "GPU", "Reflexionen auf Wasser und nassen Flächen"),
+                makeLvl("Bewegungsunschärfe", ["Aus", "Ein"], 0, [0, 0.02], [0, 0], [0, 0], "gpu", "GPU", "Aus für klarere Sicht"),
+                makeLvl("Mikroschattierung", ["Aus", "Ein"], 1, [0, 0.03], [0, 0], [0, 0], "gpu", "GPU", "Feine Kontaktschatten"),
+                makeLvl("Kontaktschatten", ["Aus", "Ein"], 1, [0, 0.04], [0, 0], [0, 0], "gpu", "GPU", "Zusätzliche Schatten an nahen Objekten"),
+                makeLvl("Chromatische Aberration", ["Aus", "Ein"], 0, [0, 0.01], [0, 0], [0, 0], "gpu", "GPU", "Farbsäume an den Bildrändern"),
+                makeLvl("Filmkorn", ["Aus", "Ein"], 0, [0, 0.01], [0, 0], [0, 0], "gpu", "GPU", "Aus für ein sauberes Bild")
+              ]
+            }
+          ]
+        },
+        {
+          id: "surviving_mars",
+          name: "Surviving Mars (Original)",
+          builtin: true,
+          hasHdPackOption: false,
+          supportsUpscaling: false,
+          upscalingNote: "",
+          baseGpuWeight: 0.78,
+          baseCpuCapFps: 92,
+          baseVramGb: 3.6,
+          sections: [
+            {
+              title: "Anzeige & Grafik (1:1 Reihenfolge)",
+              settings: [
+                { name: "Auflösung", type: "resolution", tag: "gpu", tagText: "GPU-Hauptlast", hint: "Ausgabeauflösung der Steam Machine" },
+                { name: "Fenstermodus", type: "fixed", value: "Vollbild", tag: "cpu", tagText: "Frame-Pacing", hint: "Saubere Ausgabe unter SteamOS" },
+                { name: "V-Sync", type: "fixed", value: "Aus (SteamOS Limiter)", tag: "cpu", tagText: "Input-Lag", hint: "Framerate über SteamOS begrenzen" },
+                makeLvl("Schattenqualität", ["Niedrig", "Mittel", "Hoch"], 1, [0, 0.06, 0.14], [0, 0.02, 0.05], [0, 0.1, 0.2], "gpu", "GPU", "Schatten über Kuppeln, Drohnen und Gelände"),
+                makeLvl("Texturqualität", ["Niedrig", "Mittel", "Hoch"], 2, [0, 0.02, 0.04], [0, 0, 0], [0, 0.4, 0.9], "vram", "VRAM", "Mars-Oberfläche und Gebäude-Texturen"),
+                makeLvl("Beleuchtung / Lichter", ["Niedrig", "Mittel", "Hoch"], 2, [0, 0.04, 0.09], [0, 0.01, 0.03], [0, 0.1, 0.2], "gpu", "GPU", "Beleuchtung bei Nacht und in Kuppeln"),
+                makeLvl("Antialiasing", ["Aus", "FXAA", "MSAA 2x", "MSAA 4x"], 1, [0, 0.03, 0.09, 0.18], [0, 0, 0, 0], [0, 0.1, 0.2, 0.3], "gpu", "GPU", "MSAA kostet bei vielen Gebäuden spürbar GPU-Leistung"),
+                makeLvl("Umgebungsverdeckung", ["Aus", "Ein"], 1, [0, 0.04], [0, 0], [0, 0.1], "gpu", "GPU", "Tiefenwirkung in Kuppeln und Kratern")
+              ]
+            }
+          ]
+        },
+        {
+          id: "the_ascent",
+          name: "The Ascent",
+          builtin: true,
+          hasHdPackOption: false,
+          supportsUpscaling: true,
+          upscalingNote: "<strong>Skalierung &amp; Grafik:</strong> Mit aktivem Upscaling / Renderskalierung lassen sich auf den 28 RDNA-3-CUs hohe Bildraten halten; Raytracing sollte auf der Steam Machine aus bleiben, damit die FPS stabil bleiben.",
+          baseGpuWeight: 1.05,
+          baseCpuCapFps: 112,
+          baseVramGb: 4.5,
+          sections: [
+            {
+              title: "Anzeige & Skalierung (1:1 Reihenfolge)",
+              settings: [
+                { name: "Auflösung", type: "resolution", tag: "gpu", tagText: "GPU-Hauptlast", hint: "Ausgabeauflösung der Steam Machine" },
+                { name: "Anzeigemodus", type: "fixed", value: "Vollbild", tag: "cpu", tagText: "Frame-Pacing", hint: "Saubere Vollbildausgabe unter SteamOS" },
+                { name: "V-Sync", type: "fixed", value: "Aus (SteamOS Limiter)", tag: "cpu", tagText: "Input-Lag", hint: "Framerate über SteamOS begrenzen" },
+                { name: "Skalierungsmodus", type: "upscale_mode", tag: "upscale", tagText: "FPS-Hebel", hint: "Entlastet die RDNA-3-GPU in dichten Cyber-Szenen" }
+              ]
+            },
+            {
+              title: "Grafikqualität (1:1 Reihenfolge)",
+              settings: [
+                makeLvl("Raytracing", ["Aus", "Ein"], 0, [0, 0.38], [0, 0.08], [0, 0.7], "gpu", "Starker FPS-Fresser", "Auf 28 RDNA-3-CUs für flüssige FPS deaktiviert lassen"),
+                makeLvl("Texturqualität", ["Niedrig", "Mittel", "Hoch", "Ultra"], 2, [0, 0.02, 0.04, 0.07], [0, 0, 0, 0], [0, 0.4, 1.0, 1.8], "vram", "VRAM", "Dichte Cyber-Umgebungen im 8-GB-VRAM-Rahmen"),
+                makeLvl("Schattenqualität", ["Niedrig", "Mittel", "Hoch", "Ultra"], 2, [0, 0.07, 0.15, 0.25], [0, 0.02, 0.04, 0.07], [0, 0.1, 0.2, 0.3], "gpu", "FPS-Fresser", "Viele Licht- und Schattenquellen in den Bezirken"),
+                makeLvl("Reflexionen", ["Niedrig", "Mittel", "Hoch", "Ultra"], 2, [0, 0.06, 0.13, 0.22], [0, 0.01, 0.02, 0.04], [0, 0.1, 0.2, 0.3], "gpu", "GPU", "Nasse Straßen und Neon-Reflexionen"),
+                makeLvl("Umgebungsverdeckung", ["Aus", "Niedrig", "Mittel", "Hoch"], 2, [0, 0.03, 0.07, 0.12], [0, 0, 0, 0], [0, 0.1, 0.1, 0.2], "gpu", "GPU", "Kontaktschatten zwischen Figuren und Objekten"),
+                makeLvl("Partikel- & Lichteffekte", ["Niedrig", "Mittel", "Hoch", "Ultra"], 2, [0, 0.04, 0.09, 0.16], [0, 0.02, 0.04, 0.07], [0, 0.1, 0.1, 0.2], "gpu", "GPU & CPU", "Waffenfeuer, Funken und Effekte im Kampf"),
+                makeLvl("Nachbearbeitung", ["Niedrig", "Mittel", "Hoch"], 2, [0, 0.03, 0.07], [0, 0, 0], [0, 0, 0.1], "gpu", "GPU", "Leichte Nachbearbeitungseffekte")
+              ]
+            }
+          ]
+        },
+        {
+          id: "tiny_tinas_wonderlands",
+          name: "Tiny Tina's Wonderlands",
+          builtin: true,
+          hasHdPackOption: false,
+          supportsUpscaling: true,
+          upscalingNote: "<strong>Skalierung &amp; Grafik:</strong> Mit aktivem Upscaling / Renderskalierung lassen sich auf den 28 RDNA-3-CUs hohe Bildraten erzielen; Schatten, Umgebungsverdeckung und Blattwerk sind die wichtigsten Stellschrauben.",
+          baseGpuWeight: 1.02,
+          baseCpuCapFps: 118,
+          baseVramGb: 4.4,
+          sections: [
+            {
+              title: "Anzeige & Skalierung (1:1 Reihenfolge)",
+              settings: [
+                { name: "Auflösung", type: "resolution", tag: "gpu", tagText: "GPU-Hauptlast", hint: "Ausgabeauflösung der Steam Machine" },
+                { name: "Anzeigemodus", type: "fixed", value: "Vollbild", tag: "cpu", tagText: "Frame-Pacing", hint: "Saubere Vollbildausgabe unter SteamOS" },
+                { name: "V-Sync", type: "fixed", value: "Aus (SteamOS Limiter)", tag: "cpu", tagText: "Input-Lag", hint: "Framerate über SteamOS begrenzen" },
+                { name: "Skalierung / Renderskalierung", type: "upscale_mode", tag: "upscale", tagText: "FPS-Hebel", hint: "Steigert die Bildrate bei höheren Auflösungen" }
+              ]
+            },
+            {
+              title: "Grafikqualität (1:1 Reihenfolge)",
+              settings: [
+                makeLvl("Texturdetails", ["Niedrig", "Mittel", "Hoch", "Ultra"], 2, [0, 0.02, 0.04, 0.07], [0, 0, 0, 0], [0, 0.4, 0.9, 1.7], "vram", "VRAM", "Comic-Texturen im 8-GB-VRAM-Budget"),
+                makeLvl("Materialqualität", ["Niedrig", "Mittel", "Hoch", "Ultra"], 2, [0, 0.03, 0.07, 0.12], [0, 0.01, 0.02, 0.04], [0, 0.1, 0.1, 0.2], "gpu", "GPU", "Oberflächen- und Rüstungsdetails"),
+                makeLvl("Anisotrope Filterung", ["2x", "4x", "8x", "16x"], 3, [0, 0.01, 0.02, 0.03], [0, 0, 0, 0], [0, 0, 0.1, 0.1], "gpu", "GPU", "16x sorgt für klare Bodentexturen"),
+                makeLvl("Schattenqualität", ["Niedrig", "Mittel", "Hoch", "Ultra"], 2, [0, 0.07, 0.15, 0.25], [0, 0.02, 0.04, 0.07], [0, 0.1, 0.2, 0.3], "gpu", "FPS-Fresser", "Schattenwurf in Kämpfen und offenen Gebieten"),
+                makeLvl("Sichtweite", ["Niedrig", "Mittel", "Hoch", "Ultra"], 2, [0, 0.04, 0.09, 0.16], [0, 0.04, 0.09, 0.16], [0, 0.1, 0.2, 0.3], "cpu", "CPU & GPU", "Sichtweite von Gegnern und Umgebung"),
+                makeLvl("Umgebungsverdeckung", ["Aus", "Niedrig", "Mittel", "Hoch", "Ultra"], 2, [0, 0.03, 0.06, 0.10, 0.15], [0, 0, 0, 0, 0], [0, 0.1, 0.1, 0.2, 0.2], "gpu", "GPU", "Kontaktschatten zwischen Objekten"),
+                makeLvl("Volumetrischer Nebel", ["Aus", "Niedrig", "Mittel", "Hoch"], 1, [0, 0.05, 0.11, 0.19], [0, 0, 0.01, 0.02], [0, 0.1, 0.1, 0.2], "gpu", "GPU", "Licht- und Nebeleffekte"),
+                makeLvl("Blattwerk", ["Niedrig", "Mittel", "Hoch", "Ultra"], 2, [0, 0.04, 0.09, 0.16], [0, 0.02, 0.04, 0.07], [0, 0.1, 0.1, 0.2], "gpu", "GPU", "Pflanzen- und Grasdichte")
+              ]
+            }
+          ]
+        },
+        {
+          id: "rdr2",
+          name: "Red Dead Redemption 2",
+          builtin: true,
+          hasHdPackOption: false,
+          supportsUpscaling: true,
+          upscalingNote: "<strong>Skalierung &amp; Grafik:</strong> Auf den 28 RDNA-3-CUs hilft Upscaling besonders in 1440p/4K; bei RDR2 bringen Wasser-, Reflexions-, Volumetrik- und Schatten-Regler oft den größten FPS-Gewinn ohne stark sichtbare Einbußen.",
+          baseGpuWeight: 1.20,
+          baseCpuCapFps: 100,
+          baseVramGb: 5.0,
+          sections: [
+            {
+              title: "Anzeige & Skalierung (1:1 Reihenfolge)",
+              settings: [
+                { name: "Auflösung", type: "resolution", tag: "gpu", tagText: "GPU-Hauptlast", hint: "Ausgabeauflösung der Steam Machine" },
+                { name: "Bildschirmmodus", type: "fixed", value: "Vollbild", tag: "cpu", tagText: "Frame-Pacing", hint: "Saubere Ausgabe unter SteamOS" },
+                { name: "V-Sync", type: "fixed", value: "Aus (SteamOS Limiter)", tag: "cpu", tagText: "Input-Lag", hint: "Framerate über SteamOS begrenzen" },
+                { name: "Skalierung / FSR", type: "upscale_mode", tag: "upscale", tagText: "FPS-Hebel", hint: "Unterstützt Skalierung zur Entlastung der GPU" }
+              ]
+            },
+            {
+              title: "Grafikeinstellungen (1:1 Reihenfolge)",
+              settings: [
+                makeLvl("Texturqualität", ["Niedrig", "Mittel", "Hoch", "Ultra"], 2, [0, 0.02, 0.04, 0.07], [0, 0, 0, 0], [0, 0.5, 1.3, 2.3], "vram", "VRAM-Fresser", "Für 8 GB VRAM ist 'Hoch' meist der sicherste Sweetspot"),
+                makeLvl("Anisotrope Filterung", ["Aus", "2x", "4x", "8x", "16x"], 3, [0, 0.01, 0.02, 0.03, 0.05], [0, 0, 0, 0, 0], [0, 0, 0.1, 0.1, 0.2], "gpu", "GPU", "8x bis 16x für scharfe Bodentexturen"),
+                makeLvl("Beleuchtungsqualität", ["Niedrig", "Mittel", "Hoch", "Ultra"], 2, [0, 0.06, 0.13, 0.23], [0, 0.02, 0.04, 0.07], [0, 0.1, 0.2, 0.3], "gpu", "GPU-Fresser", "Vor allem nachts und in Städten relevant"),
+                makeLvl("Globale Beleuchtung", ["Niedrig", "Mittel", "Hoch", "Ultra"], 1, [0, 0.05, 0.11, 0.19], [0, 0.01, 0.02, 0.04], [0, 0.1, 0.1, 0.2], "gpu", "GPU", "Indirektes Licht in Innenräumen und Schatten"),
+                makeLvl("Schattenqualität", ["Niedrig", "Mittel", "Hoch", "Ultra"], 2, [0, 0.08, 0.17, 0.29], [0, 0.02, 0.05, 0.09], [0, 0.1, 0.2, 0.4], "gpu", "FPS-Fresser", "Großer Einfluss auf die GPU-Auslastung"),
+                makeLvl("Fern-Schattenqualität", ["Niedrig", "Mittel", "Hoch", "Ultra"], 1, [0, 0.05, 0.11, 0.19], [0, 0.02, 0.04, 0.07], [0, 0.1, 0.1, 0.2], "gpu", "GPU", "Schatten in weiten Landschaften"),
+                makeLvl("SSAO (Umgebungsverdeckung)", ["Aus", "Niedrig", "Mittel", "Hoch", "Ultra"], 2, [0, 0.03, 0.06, 0.10, 0.15], [0, 0, 0, 0, 0], [0, 0.1, 0.1, 0.2, 0.2], "gpu", "GPU", "Kontaktschatten und Tiefe"),
+                makeLvl("Reflexionsqualität", ["Niedrig", "Mittel", "Hoch", "Ultra"], 1, [0, 0.06, 0.13, 0.22], [0, 0.01, 0.02, 0.04], [0, 0.1, 0.2, 0.3], "gpu", "GPU-Fresser", "Spiegelungen auf Wasser und Oberflächen"),
+                makeLvl("Spiegelqualität", ["Niedrig", "Mittel", "Hoch", "Ultra"], 1, [0, 0.03, 0.06, 0.10], [0, 0, 0.01, 0.02], [0, 0.1, 0.1, 0.2], "gpu", "GPU", "Reflektierende Flächen in Gebäuden"),
+                makeLvl("Wasserqualität", ["Niedrig", "Mittel", "Hoch", "Ultra"], 1, [0, 0.06, 0.13, 0.22], [0, 0.01, 0.02, 0.04], [0, 0.1, 0.2, 0.3], "gpu", "GPU-Fresser", "Flüsse, Seen und Wasserphysik"),
+                makeLvl("Volumetrik-Qualität", ["Niedrig", "Mittel", "Hoch", "Ultra"], 1, [0, 0.08, 0.17, 0.29], [0, 0.01, 0.02, 0.04], [0, 0.1, 0.2, 0.3], "gpu", "Starker FPS-Fresser", "Nebel, Rauch und Lichtstrahlen"),
+                makeLvl("Partikelqualität", ["Niedrig", "Mittel", "Hoch", "Ultra"], 2, [0, 0.04, 0.09, 0.16], [0, 0.02, 0.04, 0.07], [0, 0.1, 0.1, 0.2], "gpu", "GPU & CPU", "Funken, Staub und Explosionen"),
+                makeLvl("Tessellation", ["Aus", "Niedrig", "Mittel", "Hoch", "Ultra"], 1, [0, 0.04, 0.09, 0.15, 0.23], [0, 0.01, 0.02, 0.03, 0.05], [0, 0.1, 0.1, 0.2, 0.2], "gpu", "GPU", "Zusätzliche Geometrie auf Schlamm, Schnee und Steinen"),
+                makePct("Geometrie-Detailgrad", 20, 100, 5, 50, 0.12, 0.24, "cpu", "CPU & GPU", "Beeinflusst Objekt- und Städte-Last auf der CPU"),
+                makePct("Gras-Detailgrad", 10, 100, 5, 45, 0.16, 0.12, "gpu", "GPU", "Dichte der Grasflächen in der offenen Welt")
+              ]
+            }
+          ]
+        },
+        {
+          id: "portal2",
+          name: "Portal 2",
+          builtin: true,
+          hasHdPackOption: false,
+          supportsUpscaling: false,
+          upscalingNote: "",
+          baseGpuWeight: 0.42,
+          baseCpuCapFps: 144,
+          baseVramGb: 2.2,
+          sections: [
+            {
+              title: "Video-Optionen (1:1 Reihenfolge)",
+              settings: [
+                { name: "Seitenverhältnis / Auflösung", type: "resolution", tag: "gpu", tagText: "GPU-Last", hint: "Wird durch die Steam Machine Ausgabe begrenzt" },
+                { name: "Anzeigemodus", type: "fixed", value: "Vollbild", tag: "cpu", tagText: "Frame-Pacing", hint: "Saubere Vollbildausgabe unter SteamOS" },
+                { name: "Kantenglättungsmodus", type: "levels", levels: ["Keine", "2x MSAA", "4x MSAA", "8x MSAA"], defaultIndex: 2, gpuCost: [0, 0.03, 0.07, 0.14], cpuCost: [0, 0, 0, 0], vramCost: [0, 0.1, 0.2, 0.4], tag: "gpu", tagText: "GPU", hint: "4x MSAA sieht sehr sauber aus und läuft flüssig" },
+                makeLvl("Filtermodus", ["Bilinear", "Trilinear", "Anisotrop 2x", "Anisotrop 4x", "Anisotrop 8x", "Anisotrop 16x"], 5, [0, 0.01, 0.01, 0.02, 0.03, 0.04], [0, 0, 0, 0, 0, 0], [0, 0, 0, 0.1, 0.1, 0.1], "gpu", "GPU", "Anisotrop 16x ist auf der Steam Machine problemlos möglich"),
+                { name: "Warten auf vertikale Sync.", type: "fixed", value: "Deaktiviert (SteamOS Limiter)", tag: "cpu", tagText: "Input-Lag", hint: "Bildrate über SteamOS begrenzen" },
+                makeLvl("Shader-Details", ["Niedrig", "Mittel", "Hoch", "Sehr hoch"], 3, [0, 0.02, 0.04, 0.07], [0, 0, 0, 0], [0, 0.1, 0.1, 0.2], "gpu", "GPU", "Licht- und Portal-Shader"),
+                makeLvl("Effektdetails", ["Niedrig", "Mittel", "Hoch"], 2, [0, 0.02, 0.04], [0, 0.01, 0.02], [0, 0.1, 0.1], "gpu", "GPU", "Partikel und Energieeffekte"),
+                makeLvl("Model-/Texturdetails", ["Niedrig", "Mittel", "Hoch"], 2, [0, 0.02, 0.05], [0, 0, 0], [0, 0.2, 0.5], "vram", "VRAM", "Läuft problemlos im 8-GB-VRAM-Rahmen"),
+                makeLvl("Multicore-Rendering", ["Deaktiviert", "Aktiviert"], 1, [0, -0.05], [0, -0.15], [0, 0], "cpu", "CPU-Bonus", "Unbedingt aktiviert lassen für die 6 Zen-4-Kerne")
               ]
             }
           ]
@@ -756,17 +988,20 @@
           try {
             const parsed = JSON.parse(raw);
             if (Array.isArray(parsed) && parsed.length > 0) {
-              // Sicherstellen, dass neue eingebaute Profile (wie Helldivers 2) ergänzt werden
-              DEFAULT_GAMES.forEach((defGame) => {
-                if (!parsed.some((g) => g.id === defGame.id)) {
-                  parsed.push(JSON.parse(JSON.stringify(defGame)));
+              const merged = [];
+              CATALOG_GAMES.forEach((defG) => {
+                merged.push(JSON.parse(JSON.stringify(defG)));
+              });
+              parsed.forEach((pG) => {
+                if (!pG.builtin && !merged.some((m) => m.id === pG.id)) {
+                  merged.push(pG);
                 }
               });
-              return parsed;
+              return merged;
             }
           } catch (e) {}
         }
-        return JSON.parse(JSON.stringify(DEFAULT_GAMES));
+        return JSON.parse(JSON.stringify(CATALOG_GAMES));
       }
 
       function saveGames() {
@@ -795,7 +1030,6 @@
         safeSetStorage(STORAGE_KEY_PREFS, JSON.stringify(prefs));
       }
 
-      // DOM Referenzen
       const gameSelect = document.getElementById("gameSelect");
       const hdPackWrapper = document.getElementById("hdPackWrapper");
       const hdPackToggle = document.getElementById("hdPackToggle");
@@ -843,7 +1077,7 @@
 
         if (game.supportsUpscaling) {
           upscaleControlSection.style.display = "block";
-          upscaleTechHint.innerHTML = game.upscalingNote || "<strong>Empfehlung für RDNA 3 (28 CUs):</strong> AMD FSR nutzen (+10 % bis +12 % effizienter als XeSS auf AMD-Shadern).";
+          upscaleTechHint.innerHTML = game.upscalingNote || "";
           document.querySelectorAll("#upscaleButtons .toggle-btn").forEach((btn) => {
             btn.classList.toggle("active", btn.dataset.upscale === prefs.upscaleMode);
           });
@@ -874,19 +1108,22 @@
           "2160p": 1.4
         };
 
-        let activeUpscale = "native";
         const upscaleGainMap = {
           native: 1.0,
+          ultra_quality: 1.15,
           quality: 1.28,
           balanced: 1.44,
           performance: 1.62
         };
 
+        let activeUpscale = "native";
         if (game.supportsUpscaling) {
           if (prefs.upscaleMode === "auto") {
             const rawMaxFps = resBaseGpuFps[res] * 0.72;
             if (rawMaxFps >= targetFps * 1.05 && res === "1080p") {
               activeUpscale = "native";
+            } else if (resBaseGpuFps[res] * 0.85 * upscaleGainMap.ultra_quality >= targetFps) {
+              activeUpscale = "ultra_quality";
             } else if (resBaseGpuFps[res] * 0.85 * upscaleGainMap.quality >= targetFps) {
               activeUpscale = "quality";
             } else if (resBaseGpuFps[res] * 0.85 * upscaleGainMap.balanced >= targetFps) {
@@ -914,7 +1151,12 @@
           const resolvedSections = game.sections.map((sec) => {
             const resolvedSettings = sec.settings.map((st) => {
               if (st.type === "resolution") {
-                const resLabel = res === "1080p" ? "1920 × 1080 (Full HD)" : res === "1440p" ? "2560 × 1440 (2K / QHD)" : "3840 × 2160 (4K UHD)";
+                const resLabel =
+                  res === "1080p"
+                    ? "1920 × 1080 (Full HD)"
+                    : res === "1440p"
+                    ? "2560 × 1440 (2K / QHD)"
+                    : "3840 × 2160 (4K UHD)";
                 return Object.assign({}, st, { resolvedValue: resLabel });
               }
               if (st.type === "fixed") {
@@ -926,9 +1168,10 @@
               if (st.type === "upscale_mode") {
                 const modeNames = {
                   native: "Nativ (100 %)",
-                  quality: "Qualität (67 % Render-Skalierung)",
-                  balanced: "Ausgewogen (58 % Render-Skalierung)",
-                  performance: "Leistung (50 % Render-Skalierung)"
+                  ultra_quality: "Ultra-Qualität",
+                  quality: "Qualität",
+                  balanced: "Ausbalanciert",
+                  performance: "Leistung"
                 };
                 return Object.assign({}, st, { resolvedValue: modeNames[activeUpscale] || "Qualität" });
               }
@@ -1009,7 +1252,7 @@
         const res = prefs.resolution;
 
         document.getElementById("estAvgFps").textContent = result.avgFps + " FPS";
-        document.getElementById("estLowFps").textContent = "1% Lows (Städte/Last): ~" + result.lowFps + " FPS";
+        document.getElementById("estLowFps").textContent = "1% Lows (Lastspitzen): ~" + result.lowFps + " FPS";
         document.getElementById("estVram").textContent = result.vram.toFixed(1) + " / 8.0 GB";
         document.getElementById("bottleneckLabel").textContent = result.bottleneck;
 
@@ -1027,8 +1270,13 @@
 
         const renderModeLabel = document.getElementById("renderModeLabel");
         if (game.supportsUpscaling && activeUpscale !== "native") {
-          const labels = { quality: "In-Game Upscaling: Qualität", balanced: "In-Game Upscaling: Balance", performance: "In-Game Upscaling: Leistung" };
-          renderModeLabel.textContent = labels[activeUpscale] || "In-Game Upscaling aktiv";
+          const labels = {
+            ultra_quality: "Skalierung: Ultra-Qualität",
+            quality: "Skalierung: Qualität",
+            balanced: "Skalierung: Ausbalanciert",
+            performance: "Skalierung: Leistung"
+          };
+          renderModeLabel.textContent = labels[activeUpscale] || "Skalierung aktiv";
         } else {
           renderModeLabel.textContent = "100 % Nativ (ohne System-FSR)";
         }
@@ -1043,7 +1291,7 @@
         if (result.vram > 7.8) {
           banner.className = "banner bad";
           titleEl.textContent = "Warnung: 8 GB GDDR6 VRAM werden überschritten (" + result.vram.toFixed(1) + " GB)";
-          textEl.textContent = "Auf der Steam Machine führt ein VRAM-Überlauf über den PCIe-Bus zu starken Nachladerucklern. Senke die Auflösung oder deaktiviere das HD Texture Pack.";
+          textEl.textContent = "Bei Überschreitung des 8-GB-VRAM-Budgets drohen Nachladeruckler. Senke die Auflösung oder deaktiviere das HD Texture Pack.";
           if (game.hasHdPackOption && prefs.hdPack) {
             fixBtn.style.display = "inline-block";
             fixBtn.textContent = "HD-Pack deaktivieren";
@@ -1066,11 +1314,11 @@
         } else if (result.avgFps >= targetFps) {
           banner.className = "banner good";
           titleEl.textContent = "Ziel erreicht: ~" + result.avgFps + " FPS in " + res + " stabil machbar";
-          textEl.textContent = "Die 28 RDNA-3-CUs und 6 Zen-4-Kerne packen dein Wunsch-Ziel von " + targetFps + " Hz mit den unten aufgeführten Einstellungen zuverlässig.";
+          textEl.textContent = "Die 28 RDNA-3-CUs und 6 Zen-4-Kerne erreichen das Ziel von " + targetFps + " Hz mit den unten aufgeführten Einstellungen.";
         } else if (result.avgFps >= targetFps * 0.85) {
           banner.className = "banner warn";
           titleEl.textContent = "Knapp unter Ziel: ~" + result.avgFps + " FPS statt " + targetFps + " FPS";
-          textEl.textContent = "Selbst mit stark reduzierten Reglern erreicht die Steam Machine in " + res + " etwa " + result.avgFps + " FPS. Für durchgehend konstante " + targetFps + " Hz empfiehlt sich der Wechsel auf eine niedrigere Auflösung.";
+          textEl.textContent = "In " + res + " liegt die geschätzte Leistung bei etwa " + result.avgFps + " FPS. Für durchgehend " + targetFps + " Hz empfiehlt sich eine niedrigere Auflösung.";
           if (res === "2160p" || res === "1440p") {
             const nextRes = res === "2160p" ? "1440p" : "1080p";
             fixBtn.style.display = "inline-block";
@@ -1087,8 +1335,8 @@
           const altRes = res === "2160p" ? (targetFps >= 90 ? "1080p" : "1440p") : "1080p";
           titleEl.textContent = res + " + " + targetFps + " FPS übersteigt das Hardware-Limit (~" + result.avgFps + " FPS)";
           textEl.textContent = game.supportsUpscaling
-            ? "Da selbst mit In-Game-Upscaling auf den 28 RDNA-3-CUs keine " + targetFps + " FPS in " + res + " drin sind, solltest du auf " + altRes + " wechseln."
-            : "Da dieses Spiel kein natives FSR/DLSS besitzt und die Steam Machine rein nativ rendert, sind " + targetFps + " FPS in " + res + " nicht erreichbar. Empfehlung: Auf " + altRes + " wechseln.";
+            ? "Selbst mit Skalierung reichen die 28 RDNA-3-CUs in " + res + " nicht für " + targetFps + " FPS. Empfehlung: Auf " + altRes + " wechseln."
+            : "Da dieses Spiel rein nativ ohne Upscaling berechnet wird, sind " + targetFps + " FPS in " + res + " nicht erreichbar. Empfehlung: Auf " + altRes + " wechseln.";
           if (res !== "1080p") {
             fixBtn.style.display = "inline-block";
             fixBtn.textContent = "Auf " + altRes + " wechseln";
@@ -1289,16 +1537,9 @@
         reader.readAsText(file);
       });
 
-      // Modal: Neues Spiel anlegen
       const addModal = document.getElementById("addModal");
-      const modalStatus = document.getElementById("modalStatus");
-      const apiKeyInput = document.getElementById("geminiApiKey");
-
       document.getElementById("openAddModalBtn").addEventListener("click", () => {
-        modalStatus.textContent = "";
         document.getElementById("newGameName").value = "";
-        const savedKey = safeGetStorage(STORAGE_KEY_API);
-        if (savedKey) apiKeyInput.value = savedKey;
         addModal.classList.add("open");
       });
 
@@ -1306,179 +1547,48 @@
         addModal.classList.remove("open");
       });
 
-      document.getElementById("generateGameBtn").addEventListener("click", async () => {
+      document.getElementById("createLocalGameBtn").addEventListener("click", () => {
         const name = document.getElementById("newGameName").value.trim();
-        const type = document.getElementById("newGameEngineType").value;
-        const apiKey = apiKeyInput.value.trim();
+        const baseType = document.getElementById("newGameBaseType").value;
+        if (!name) return;
 
-        if (!name) {
-          modalStatus.textContent = "Bitte gib zuerst einen Spielnamen ein.";
-          return;
-        }
+        const weightMap = { light: 0.7, medium: 1.0, heavy: 1.22 };
+        const capMap = { light: 140, medium: 110, heavy: 95 };
+        const vramMap = { light: 3.2, medium: 4.5, heavy: 5.4 };
 
-        if (apiKey) {
-          safeSetStorage(STORAGE_KEY_API, apiKey);
-        }
-
-        const btn = document.getElementById("generateGameBtn");
-        btn.disabled = true;
-        modalStatus.textContent = apiKey
-          ? "KI analysiert alle echten In-Game-Menüpunkte von " + name + "..."
-          : "Erstelle vollständiges 14-Punkte-Menüprofil für " + name + "...";
-
-        let createdGame = null;
-
-        if (apiKey) {
-          try {
-            const prompt = `Du bist ein PC-Grafik- und Hardware-Experte für SteamOS 3 (Steam Machine: AMD Zen 4 6C/12T, RDNA 3 28 CUs, 8 GB GDDR6 VRAM).
-Erstelle ein VOLLSTÄNDIGES JSON-Grafikprofil für das PC-Spiel "${name}".
-
-WICHTIGE REGELN:
-1. Gib NICHT nur 3 oder 4 Einstellungen aus, sondern ALLE echten In-Game-Grafikeinstellungen des Spiels (mindestens 12 bis 20 Optionen, aufgeteilt in die echten Menü-Reiter wie "Anzeige" und "Grafik") in der EXAKTEN 1:1 Reihenfolge von oben nach unten.
-2. Verwende für jeden Regler die tatsächlichen deutschen In-Game-Stufen (z. B. ["Aus", "Niedrig", "Mittel", "Hoch", "Ultra"]).
-3. Prüfe exakt, ob das Spiel natives Upscaling (AMD FSR / Intel XeSS / Render-Skalierung) besitzt. Wenn ja, setze "supportsUpscaling": true und füge einen Eintrag mit "type": "upscale_mode" ein. Wenn nein, setze "supportsUpscaling": false.
-4. Antworte ausschließlich mit validem JSON ohne Markdown-Codeblöcke in exakt diesem Format:
-{
-  "name": "${name}",
-  "supportsUpscaling": true,
-  "upscalingNote": "Konkreter Hinweis zu FSR vs XeSS auf RDNA 3 (oder leer falls false)",
-  "baseGpuWeight": 1.1,
-  "baseCpuCapFps": 115,
-  "baseVramGb": 4.8,
-  "sections": [
-    {
-      "title": "Anzeige (1:1 Reihenfolge)",
-      "settings": [
-        { "name": "Auflösung", "type": "resolution", "tag": "gpu", "tagText": "GPU-Hauptlast", "hint": "Ausgabeauflösung" }
-      ]
-    },
-    {
-      "title": "Grafikqualität (1:1 Reihenfolge)",
-      "settings": [
-        {
-          "name": "Exakter Reglername",
-          "type": "levels",
-          "levels": ["Niedrig", "Mittel", "Hoch", "Ultra"],
-          "defaultIndex": 2,
-          "gpuCost": [0, 0.06, 0.14, 0.25],
-          "cpuCost": [0, 0.01, 0.03, 0.06],
-          "vramCost": [0, 0.2, 0.4, 0.7],
-          "tag": "gpu",
-          "tagText": "GPU-Fresser",
-          "hint": "Praxistipp für RDNA 3 / 8 GB VRAM"
-        }
-      ]
-    }
-  ]
-}`;
-
-            const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({
-                contents: [{ parts: [{ text: prompt }] }],
-                generationConfig: {
-                  responseMimeType: "application/json"
-                }
-              })
-            });
-            const data = await resp.json();
-            const rawText = data.candidates[0].content.parts[0].text.replace(/```json|```/g, "").trim();
-            const parsed = JSON.parse(rawText);
-
-            // Prüfen, ob die KI mindestens 8 Einstellungen geliefert hat
-            const totalSettings = (parsed.sections || []).reduce((acc, s) => acc + (s.settings ? s.settings.length : 0), 0);
-            if (totalSettings >= 8) {
-              parsed.id = "custom_" + Date.now();
-              parsed.builtin = false;
-              parsed.hasHdPackOption = false;
-              createdGame = parsed;
-            } else {
-              modalStatus.textContent = "KI-Antwort war unvollständig – ergänze vollständiges 14-Punkte-Profil...";
+        const newGame = {
+          id: "local_" + Date.now(),
+          name,
+          builtin: false,
+          hasHdPackOption: false,
+          supportsUpscaling: false,
+          upscalingNote: "",
+          baseGpuWeight: weightMap[baseType] || 1.0,
+          baseCpuCapFps: capMap[baseType] || 110,
+          baseVramGb: vramMap[baseType] || 4.5,
+          sections: [
+            {
+              title: "Anzeige & Grafik (Basis-Profil)",
+              settings: [
+                { name: "Auflösung", type: "resolution", tag: "gpu", tagText: "GPU-Hauptlast", hint: "Ausgabeauflösung der Steam Machine" },
+                { name: "Anzeigemodus", type: "fixed", value: "Vollbild", tag: "cpu", tagText: "Frame-Pacing", hint: "Saubere Ausgabe unter SteamOS" },
+                makeLvl("Texturqualität", ["Niedrig", "Mittel", "Hoch", "Ultra"], 2, [0, 0.02, 0.04, 0.07], [0, 0, 0, 0], [0, 0.4, 1.0, 1.8], "vram", "VRAM", "8-GB-VRAM-Budget beachten"),
+                makeLvl("Schattenqualität", ["Niedrig", "Mittel", "Hoch", "Ultra"], 2, [0, 0.08, 0.16, 0.28], [0, 0.02, 0.05, 0.09], [0, 0.1, 0.2, 0.4], "gpu", "FPS-Fresser", "Einer der stärksten GPU-Hebel"),
+                makeLvl("Effekt- & Sichtweite", ["Niedrig", "Mittel", "Hoch", "Ultra"], 2, [0, 0.05, 0.11, 0.20], [0, 0.04, 0.09, 0.16], [0, 0.1, 0.2, 0.3], "cpu", "CPU & GPU", "Beeinflusst Weitsicht und Effekte")
+              ]
             }
-          } catch (e) {
-            modalStatus.textContent = "API-Schlüssel ungültig oder Limit erreicht – nutze 14-Punkte-Vorlage...";
-          }
-        }
+          ]
+        };
 
-        if (!createdGame) {
-          createdGame = buildFallbackProfile(name, type);
-        }
-
-        games.push(createdGame);
+        games.push(newGame);
         saveGames();
-        prefs.selectedGameId = createdGame.id;
+        prefs.selectedGameId = newGame.id;
         savePrefs();
         populateGameSelect();
         syncControlsUI();
         calculateOptimization();
-
-        btn.disabled = false;
         addModal.classList.remove("open");
       });
-
-      function buildFallbackProfile(name, type) {
-        const isModern = type === "modern_upscale";
-        const isOpenWorld = type === "heavy_openworld";
-
-        const baseSettings = [
-          { name: "Bildschirmauflösung", type: "resolution", tag: "gpu", tagText: "GPU-Hauptlast", hint: "Wird durch SteamOS Display-Ausgabe begrenzt" },
-          { name: "Anzeigemodus", type: "fixed", value: "Vollbild", tag: "cpu", tagText: "Frame-Pacing", hint: "Optimal für SteamOS Gamescope" },
-          { name: "V-Sync", type: "fixed", value: "Aus (SteamOS Limiter)", tag: "cpu", tagText: "Input-Lag", hint: "Über SteamOS Schnellmenü begrenzen" },
-          { name: "Bewegungsunschärfe", type: "levels", levels: ["Aus", "Gering", "Mittel", "Hoch"], defaultIndex: 0, gpuCost: [0, 0.01, 0.02, 0.04], cpuCost: [0, 0, 0, 0], vramCost: [0, 0, 0, 0], tag: "gpu", tagText: "GPU", hint: "Aus für schärferes Bild in Bewegung" }
-        ];
-
-        if (isModern) {
-          baseSettings.push(
-            { name: "Upscaling-Methode", type: "upscale_tech", value: "AMD FSR 3 (Empfohlen)", tag: "upscale", tagText: "+10 % vs. XeSS", hint: "Nutzt RDNA-3-Shader effizienter als Intel XeSS" },
-            { name: "Render-Skalierung", type: "upscale_mode", tag: "upscale", tagText: "FPS-Boost", hint: "Wird dynamisch an dein Hz-Ziel angepasst" }
-          );
-        } else {
-          baseSettings.push({
-            name: "Kantenglättung",
-            type: "levels",
-            levels: ["Aus", "FXAA / SMAA", "TAA / MSAA 4x"],
-            defaultIndex: 1,
-            gpuCost: [0, 0.04, 0.14],
-            cpuCost: [0, 0, 0],
-            vramCost: [0, 0.1, 0.3],
-            tag: "gpu",
-            tagText: "GPU",
-            hint: "Natives Rendering ohne Upscaling"
-          });
-        }
-
-        const detailSettings = [
-          { name: "Texturqualität", type: "levels", levels: ["Niedrig", "Mittel", "Hoch", "Ultra"], defaultIndex: 2, gpuCost: [0, 0.02, 0.05, 0.08], cpuCost: [0, 0, 0, 0], vramCost: [0, 0.5, 1.2, 2.1], tag: "vram", tagText: "VRAM", hint: "Abgestimmt auf die 8 GB GDDR6 VRAM" },
-          { name: "Anisotrope Filterung", type: "levels", levels: ["4x", "8x", "16x"], defaultIndex: 2, gpuCost: [0, 0.01, 0.02], cpuCost: [0, 0, 0], vramCost: [0, 0.05, 0.1], tag: "gpu", tagText: "Gratis-Schärfe", hint: "16x kostet auf RDNA 3 praktisch keine FPS" },
-          { name: "Schattenqualität", type: "levels", levels: ["Niedrig", "Mittel", "Hoch", "Ultra"], defaultIndex: 2, gpuCost: [0, 0.09, 0.20, 0.34], cpuCost: [0, 0.03, 0.07, 0.12], vramCost: [0, 0.1, 0.3, 0.5], tag: "gpu", tagText: "FPS-Fresser", hint: "Größter Hebel für stabile Frame-Times" },
-          { name: "Beleuchtungsqualität", type: "levels", levels: ["Niedrig", "Mittel", "Hoch", "Ultra"], defaultIndex: 2, gpuCost: [0, 0.08, 0.18, 0.30], cpuCost: [0, 0.02, 0.04, 0.07], vramCost: [0, 0.1, 0.2, 0.4], tag: "gpu", tagText: "GPU", hint: "Hohe Last auf RDNA-3-Recheneinheiten" },
-          { name: "Reflexionsqualität", type: "levels", levels: ["Niedrig", "Mittel", "Hoch", "Ultra"], defaultIndex: 1, gpuCost: [0, 0.06, 0.14, 0.25], cpuCost: [0, 0.01, 0.02, 0.04], vramCost: [0, 0.1, 0.2, 0.4], tag: "gpu", tagText: "GPU-Fresser", hint: "Mittel verhindert Einbrüche auf spiegelnden Flächen" },
-          { name: "Umgebungsverdeckung (SSAO)", type: "levels", levels: ["Aus", "Mittel", "Hoch"], defaultIndex: 1, gpuCost: [0, 0.05, 0.11], cpuCost: [0, 0, 0], vramCost: [0, 0.1, 0.1], tag: "gpu", tagText: "GPU", hint: "Kontaktschatten für räumliche Tiefe" },
-          { name: "Volumetrischer Nebel & Wolken", type: "levels", levels: ["Niedrig", "Mittel", "Hoch", "Ultra"], defaultIndex: 1, gpuCost: [0, 0.07, 0.16, 0.28], cpuCost: [0, 0.01, 0.02, 0.04], vramCost: [0, 0.1, 0.2, 0.3], tag: "gpu", tagText: "GPU-Fresser", hint: "Mittel oder Niedrig bringt deutliche Leistungsreserven" },
-          { name: "Partikel- & Effektdichte", type: "levels", levels: ["Niedrig", "Mittel", "Hoch", "Ultra"], defaultIndex: 2, gpuCost: [0, 0.04, 0.09, 0.16], cpuCost: [0, 0.02, 0.05, 0.09], vramCost: [0, 0.1, 0.1, 0.2], tag: "gpu", tagText: "GPU & CPU", hint: "Stabilisiert Explosionen und Wettereffekte" },
-          { name: "Geometrie & Sichtweite", type: "levels", levels: ["Niedrig", "Mittel", "Hoch", "Ultra"], defaultIndex: 2, gpuCost: [0, 0.05, 0.11, 0.19], cpuCost: [0, 0.05, 0.13, 0.22], vramCost: [0, 0.1, 0.2, 0.3], tag: "cpu", tagText: "CPU & GPU", hint: "Entlastet die 6 Zen-4-Kerne in großen Arealen" },
-          { name: "Vegetation & Terrain", type: "levels", levels: ["Niedrig", "Mittel", "Hoch", "Ultra"], defaultIndex: 2, gpuCost: [0, 0.04, 0.09, 0.16], cpuCost: [0, 0.02, 0.05, 0.09], vramCost: [0, 0.1, 0.2, 0.3], tag: "gpu", tagText: "GPU", hint: "Ausgewogene Darstellung von Wäldern und Landschaft" }
-        ];
-
-        return {
-          id: "custom_" + Date.now(),
-          name: name,
-          builtin: false,
-          hasHdPackOption: false,
-          supportsUpscaling: isModern,
-          upscalingNote: isModern
-            ? "<strong>Empfehlung für Steam Machine (RDNA 3):</strong> Wähle im Spiel <strong>AMD FSR 3</strong> statt Intel XeSS – auf den 28 RDNA-3-CUs liefert FSR ca. <strong>+10 % mehr FPS</strong>."
-            : "",
-          baseGpuWeight: isModern ? 1.15 : isOpenWorld ? 1.12 : 0.72,
-          baseCpuCapFps: isModern ? 115 : isOpenWorld ? 105 : 144,
-          baseVramGb: isModern ? 5.1 : isOpenWorld ? 4.8 : 3.4,
-          sections: [
-            { title: "Anzeige & Skalierung (Menü oben)", settings: baseSettings },
-            { title: "Grafikqualität (1:1 Reihenfolge)", settings: detailSettings }
-          ]
-        };
-      }
 
       populateGameSelect();
       syncControlsUI();
