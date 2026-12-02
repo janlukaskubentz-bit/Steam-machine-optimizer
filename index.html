@@ -534,7 +534,7 @@
           </div>
 
           <div id="upscaleControlSection" style="display:none; margin-top: 16px;">
-            <label class="field-label">Skalierung / Renderskalierung</label>
+            <label class="field-label">Render-Skalierung</label>
             <div class="btn-row" id="upscaleButtons">
               <button class="toggle-btn" data-upscale="auto">Auto</button>
               <button class="toggle-btn" data-upscale="native">Nativ</button>
@@ -566,7 +566,7 @@
             <div class="metric-box">
               <div class="metric-title">Limitierender Faktor</div>
               <div class="metric-val" id="bottleneckLabel" style="font-size:1.05rem;">RDNA 3 GPU</div>
-              <div class="metric-sub" id="renderModeLabel">100% Nativ (ohne System-FSR)</div>
+              <div class="metric-sub" id="renderModeLabel">100% Nativ</div>
             </div>
           </div>
 
@@ -590,12 +590,11 @@
     </div>
   </div>
 
-  <!-- Lokaler Platzhalter-Dialog ohne externe KI-Abrufe -->
   <div class="modal-backdrop" id="addModal">
     <div class="modal">
       <h3>Lokales Platzhalter-Profil anlegen</h3>
       <p class="small-note" style="margin-bottom: 12px;">
-        Legt sofort lokal ein Basis-Profil an. Für echte, exakt geprüfte Spiele mit 1:1 Menü-Reihenfolge pflegen wir die Titel fest im Katalog ein.
+        Legt sofort lokal ein Basis-Profil an. Für exakt geprüfte Spiele mit 1:1 Menü-Reihenfolge pflegen wir die Titel fest im Katalog ein.
       </p>
 
       <label class="field-label" for="newGameName">Spielname</label>
@@ -617,8 +616,8 @@
 
   <script>
     (function () {
-      const STORAGE_KEY_GAMES = "smo_games_fixed_v1";
-      const STORAGE_KEY_PREFS = "smo_prefs_fixed_v1";
+      const STORAGE_KEY_GAMES = "smo_games_fixed_v2";
+      const STORAGE_KEY_PREFS = "smo_prefs_fixed_v2";
 
       function safeGetStorage(key) {
         try {
@@ -667,6 +666,56 @@
 
       const CATALOG_GAMES = [
         {
+          id: "helldivers2",
+          name: "Helldivers 2",
+          builtin: true,
+          hasHdPackOption: false,
+          supportsUpscaling: true,
+          upscalingNote: "<strong>Anzeige &amp; FSR4 (RDNA 3 / 28 CUs):</strong> Mit <strong>Anti-Aliasing: FSR4</strong> und passender <strong>Render-Skalierung</strong> (<em>Nativ, Ultra-Qualität, Qualität, Ausbalanciert, Leistung</em>) lassen sich je nach Fokus deutlich mehr FPS oder höhere Details herausholen.",
+          baseGpuWeight: 1.15,
+          baseCpuCapFps: 105,
+          baseVramGb: 5.2,
+          sections: [
+            {
+              title: "Anzeige (1:1 Reihenfolge aus dem Menü)",
+              settings: [
+                { name: "Grafikgerät", type: "fixed", value: "AMD Steam Machine (RADV NAVI33)", tag: "gpu", tagText: "Hardware", hint: "Erkannter Grafiktreiber unter SteamOS" },
+                { name: "Auflösung", type: "resolution", tag: "gpu", tagText: "GPU-Hauptlast", hint: "Ausgabeauflösung (z. B. 1920 × 1080)" },
+                { name: "Render-Skalierung", type: "upscale_mode", tag: "upscale", tagText: "Skalierung", hint: "Nativ, Ultra-Qualität, Qualität, Ausbalanciert oder Leistung" },
+                { name: "Anti-Aliasing", type: "fixed", value: "FSR4", tag: "upscale", tagText: "FSR4", hint: "Aktives FSR4-Upscaling/AA für RDNA 3" },
+                makeLvl("Dynamische Skalierung der Auflösung", ["AUS", "EIN"], 0, [0, -0.05], [0, 0], [0, 0], "upscale", "Dynamisch", "Bei festem Render-Skalierungsmodus meist AUS lassen"),
+                makeLvl("Variable Rate Shading", ["AUS", "EIN"], 0, [0, -0.06], [0, 0], [0, 0], "gpu", "VRS", "Kann bei Bedarf zur Entlastung der RDNA-3-GPU genutzt werden"),
+                { name: "Anzeigemodus", type: "fixed", value: "Vollbild / Fenster ohne Rand", tag: "cpu", tagText: "Frame-Pacing", hint: "Saubere Ausgabe unter SteamOS" },
+                { name: "Maximale Bildwiederholrate", type: "fixed", value: "AUS (SteamOS Limiter)", tag: "cpu", tagText: "FPS-Limit", hint: "Über SteamOS oder In-Game-Limit steuern" },
+                { name: "V-Sync", type: "fixed", value: "AUS (SteamOS Limiter)", tag: "cpu", tagText: "Input-Lag", hint: "Vermeidet zusätzliche Latenzen" }
+              ]
+            },
+            {
+              title: "Grafik (1:1 Reihenfolge von oben nach unten)",
+              settings: [
+                makePct("Bewegungsunschärfe", 0, 100, 25, 0, 0.03, 0, "gpu", "GPU", "0 für klare Kanten in schnellen Kämpfen"),
+                makeLvl("Tiefenschärfe", ["AUS", "EIN"], 0, [0, 0.04], [0, 0], [0, 0], "gpu", "GPU", "AUS für schärfere Hintergründe"),
+                makeLvl("Bloom", ["AUS", "EIN"], 1, [0, 0.02], [0, 0], [0, 0], "gpu", "GPU", "Lichtschein ohne große FPS-Kosten"),
+                makePct("Schärfe", 0, 100, 5, 80, 0.01, 0, "upscale", "Schärfe", "Unterstützt die Bildschärfe bei FSR4-Skalierung"),
+                makeLvl("Texturqualität", ["NIEDRIG", "MITTEL", "HOCH", "ULTRA"], 2, [0, 0.03, 0.06, 0.10], [0, 0, 0, 0], [0, 0.5, 1.3, 2.4], "vram", "VRAM", "HOCH hält das 8-GB-VRAM-Budget stabil"),
+                makeLvl("Objektdetailqualität", ["NIEDRIG", "MITTEL", "HOCH"], 1, [0, 0.06, 0.14], [0, 0.07, 0.16], [0, 0.1, 0.2], "cpu", "CPU & GPU", "Beeinflusst Detailgrad von Objekten und Gegnern"),
+                makeLvl("Render-Distanz", ["NIEDRIG", "MITTEL", "HOCH", "ULTRA"], 2, [0, 0.06, 0.13, 0.22], [0, 0.06, 0.14, 0.24], [0, 0.1, 0.2, 0.3], "cpu", "CPU & GPU", "Weitsicht in offenen Planeten-Abschnitten"),
+                makeLvl("Schattenqualität", ["NIEDRIGST", "NIEDRIG", "MITTEL", "HOCH", "ULTRA"], 2, [0, 0.06, 0.14, 0.24, 0.36], [0, 0.02, 0.06, 0.11, 0.17], [0, 0.1, 0.2, 0.3, 0.5], "gpu", "FPS-Fresser", "Einer der stärksten Hebel für mehr FPS"),
+                makeLvl("Partikelqualität", ["NIEDRIGST", "NIEDRIG", "MITTEL", "HOCH", "ULTRA"], 2, [0, 0.05, 0.11, 0.19, 0.29], [0, 0.03, 0.06, 0.11, 0.17], [0, 0, 0.1, 0.2, 0.3], "gpu", "GPU & CPU", "Explosionen, Rauch und Funken"),
+                makeLvl("Reflexionsqualität", ["NIEDRIGST", "NIEDRIG", "MITTEL", "HOCH"], 1, [0, 0.06, 0.14, 0.25], [0, 0.01, 0.03, 0.05], [0, 0.1, 0.2, 0.3], "gpu", "GPU-Fresser", "Spiegelungen auf Oberflächen und Wasser"),
+                makeLvl("Weltraumqualität", ["NIEDRIG", "HOCH"], 1, [0, 0.03], [0, 0], [0, 0.1], "gpu", "GPU", "Orbit- und Himmelskörper-Darstellung"),
+                makeLvl("Umgebungsverdeckung", ["AUS", "EIN"], 1, [0, 0.09], [0, 0], [0, 0.1], "gpu", "GPU", "Kontaktschatten im Gelände"),
+                makeLvl("Dichte von Pflanzenwuchs und Geröll", ["NIEDRIG", "MITTEL", "HOCH", "ULTRA"], 2, [0, 0.06, 0.14, 0.24], [0, 0.04, 0.09, 0.15], [0, 0.1, 0.2, 0.3], "gpu", "GPU & CPU", "Pflanzen- und Steindichte auf dem Planeten"),
+                makeLvl("Terrainqualität", ["NIEDRIG", "MITTEL", "HOCH", "ULTRA"], 2, [0, 0.04, 0.08, 0.14], [0, 0.01, 0.03, 0.05], [0, 0.1, 0.2, 0.3], "gpu", "GPU", "Gelände- und Bodenstruktur"),
+                makeLvl("Qualität des volumetrischen Nebels", ["NIEDRIGST", "NIEDRIG", "MITTEL", "HOCH"], 1, [0, 0.07, 0.16, 0.28], [0, 0.01, 0.02, 0.04], [0, 0.1, 0.2, 0.3], "gpu", "Starker FPS-Fresser", "Dichter Nebel kostet in hohen Stufen viele FPS"),
+                makeLvl("Qualität der volumetrischen Wolken", ["NIEDRIGST", "NIEDRIG", "MITTEL", "HOCH"], 1, [0, 0.06, 0.13, 0.22], [0, 0, 0.01, 0.02], [0, 0.1, 0.2, 0.3], "gpu", "FPS-Fresser", "Wolkenschichten und Lichtstreuung"),
+                makeLvl("Beleuchtungsqualität", ["NIEDRIG", "MITTEL", "HOCH"], 1, [0, 0.07, 0.16], [0, 0.02, 0.05], [0, 0.1, 0.2], "gpu", "GPU", "Lichtquellen und Beleuchtung"),
+                makeLvl("Async Compute verwenden", ["NEIN", "JA"], 1, [0, -0.05], [0, 0], [0, 0], "upscale", "RDNA 3", "Unterstützt parallele Compute-Arbeit auf der GPU")
+              ]
+            }
+          ]
+        },
+        {
           id: "kcd1",
           name: "Kingdom Come: Deliverance",
           builtin: true,
@@ -678,86 +727,38 @@
           baseVramGb: 4.9,
           sections: [
             {
-              title: "Anzeige & Basis-Optionen (Menü oben)",
+              title: "Anzeige & Basis-Optionen (1:1 Reihenfolge)",
               settings: [
                 { name: "Auflösung", type: "resolution", tag: "gpu", tagText: "GPU-Hauptlast", hint: "Ausgabeauflösung über die Steam Machine" },
-                { name: "Fenstermodus", type: "fixed", value: "Vollbild", tag: "cpu", tagText: "Frame-Pacing", hint: "Verhindert zusätzlichen Compositor-Overhead unter SteamOS" },
-                { name: "V-Sync", type: "fixed", value: "Aus (SteamOS Limiter nutzen)", tag: "cpu", tagText: "Input-Lag", hint: "Framerate direkt im SteamOS Quick-Access-Menü begrenzen" },
-                makeLvl("Kantenglättung", ["Aus", "SMAA 1TX", "SMAA 2TX"], 1, [0, 0.05, 0.12], [0, 0, 0], [0, 0.1, 0.2], "gpu", "GPU", "SMAA 1TX bietet saubere Kanten bei geringem Leistungsbedarf"),
-                makeLvl("Bewegungsschärfe", ["Aus", "Objekt", "Kamera & Objekt"], 0, [0, 0.02, 0.04], [0, 0, 0], [0, 0, 0], "gpu", "GPU", "Aus für klareres Bild bei schnellen Kameraschwenks")
+                { name: "Fenstermodus", type: "fixed", value: "Vollbild", tag: "cpu", tagText: "Frame-Pacing", hint: "Verhindert Compositor-Overhead unter SteamOS" },
+                { name: "V-Sync", type: "fixed", value: "Aus (SteamOS Limiter nutzen)", tag: "cpu", tagText: "Input-Lag", hint: "FPS-Limit im SteamOS Quick-Access-Menü setzen" },
+                makeLvl("Kantenglättung", ["Aus", "SMAA 1TX", "SMAA 2TX"], 1, [0, 0.06, 0.14], [0, 0, 0], [0, 0.1, 0.2], "gpu", "GPU", "SMAA 1TX bietet saubere Kanten bei moderater Last"),
+                makeLvl("Bewegungsschärfe", ["Aus", "Objekt", "Kamera & Objekt"], 0, [0, 0.03, 0.06], [0, 0, 0], [0, 0, 0], "gpu", "GPU", "Aus für klareres Bild bei Kameraschwenks")
               ]
             },
             {
               title: "Erweiterte Grafikeinstellungen (1:1 Reihenfolge)",
               settings: [
-                makeLvl("Texturen", ["Niedrig", "Mittel", "Hoch", "Sehr hoch", "Ultra hoch"], 3, [0, 0.02, 0.04, 0.06, 0.09], [0, 0, 0, 0, 0], [0, 0.4, 0.9, 1.5, 2.2], "vram", "VRAM-Fresser", "Bei HD Texture Pack und 8 GB VRAM auf 'Hoch' oder 'Sehr hoch' halten"),
-                makeLvl("Objektqualität", ["Niedrig", "Mittel", "Hoch", "Sehr hoch", "Ultra hoch"], 2, [0, 0.04, 0.08, 0.14, 0.22], [0, 0.05, 0.11, 0.18, 0.26], [0, 0.1, 0.2, 0.3, 0.4], "cpu", "CPU & GPU", "Belastet die 6 Zen-4-Kerne besonders in großen Städten"),
-                makeLvl("Spieleffekte", ["Niedrig", "Mittel", "Hoch", "Sehr hoch", "Ultra hoch"], 2, [0, 0.03, 0.06, 0.10, 0.15], [0, 0.02, 0.04, 0.06, 0.09], [0, 0, 0.1, 0.1, 0.2], "gpu", "GPU", "Steuert Feuer-, Funken- und Treffereffekte"),
-                makeLvl("Beleuchtung", ["Niedrig", "Mittel", "Hoch", "Sehr hoch", "Ultra hoch"], 2, [0, 0.06, 0.12, 0.20, 0.30], [0, 0.02, 0.04, 0.06, 0.08], [0, 0.1, 0.2, 0.3, 0.4], "gpu", "GPU-Fresser", "Kostet in hohen Stufen spürbar GPU-Reserven"),
-                makeLvl("Partikel", ["Niedrig", "Mittel", "Hoch", "Sehr hoch", "Ultra hoch"], 2, [0, 0.02, 0.05, 0.09, 0.14], [0, 0.01, 0.03, 0.05, 0.08], [0, 0, 0.1, 0.1, 0.1], "gpu", "GPU", "Wirkt sich bei Rauch und Kämpfen aus"),
-                makeLvl("Physik", ["Niedrig", "Mittel", "Hoch", "Sehr hoch", "Ultra hoch"], 2, [0, 0, 0.01, 0.02, 0.03], [0, 0.05, 0.12, 0.20, 0.30], [0, 0, 0, 0, 0], "cpu", "CPU-Fresser", "NPC- und Stoffphysik lastet auf der Zen-4-CPU"),
-                makeLvl("Nachbearbeitung", ["Niedrig", "Mittel", "Hoch", "Sehr hoch", "Ultra hoch"], 3, [0, 0.03, 0.06, 0.09, 0.14], [0, 0, 0, 0, 0], [0, 0, 0.1, 0.1, 0.2], "gpu", "GPU", "SSAO und Nachbearbeitungseffekte"),
-                makeLvl("Shader-Qualität", ["Niedrig", "Mittel", "Hoch", "Sehr hoch", "Ultra hoch"], 2, [0, 0.06, 0.13, 0.22, 0.32], [0, 0.02, 0.04, 0.06, 0.09], [0, 0.1, 0.2, 0.3, 0.4], "gpu", "GPU-Fresser", "Hohe Material- und Shader-Last auf RDNA 3"),
-                makeLvl("Schatten", ["Niedrig", "Mittel", "Hoch", "Sehr hoch", "Ultra hoch"], 2, [0, 0.08, 0.16, 0.27, 0.38], [0, 0.03, 0.07, 0.12, 0.18], [0, 0.1, 0.2, 0.4, 0.6], "gpu", "Größter FPS-Fresser", "'Mittel' oder 'Hoch' spart deutlich GPU-Zeit"),
-                makeLvl("Vegetation", ["Niedrig", "Mittel", "Hoch", "Sehr hoch", "Ultra hoch"], 2, [0, 0.04, 0.09, 0.15, 0.22], [0, 0.02, 0.05, 0.08, 0.12], [0, 0.1, 0.1, 0.2, 0.3], "gpu", "GPU", "Wälder und Wiesen außerhalb von Städten"),
-                makeLvl("Volumetrische Effekte", ["Aus", "Niedrig", "Mittel", "Hoch", "Sehr hoch"], 1, [0, 0.07, 0.15, 0.25, 0.36], [0, 0, 0.01, 0.02, 0.03], [0, 0.1, 0.2, 0.3, 0.4], "gpu", "Extrem GPU-lastig", "Nebel und Lichtstrahlen stark auf die FPS"),
-                makeLvl("Wasser", ["Niedrig", "Mittel", "Hoch", "Sehr hoch", "Ultra hoch"], 2, [0, 0.03, 0.06, 0.10, 0.15], [0, 0, 0.01, 0.02, 0.03], [0, 0, 0.1, 0.1, 0.2], "gpu", "GPU", "Wasseroberflächen und Reflexionen")
+                makeLvl("Texturen", ["Niedrig", "Mittel", "Hoch", "Sehr hoch", "Ultra hoch"], 3, [0, 0.03, 0.06, 0.09, 0.13], [0, 0, 0, 0, 0], [0, 0.4, 0.9, 1.5, 2.2], "vram", "VRAM-Fresser", "Bei HD Texture Pack und 8 GB VRAM im Blick behalten"),
+                makeLvl("Objektqualität", ["Niedrig", "Mittel", "Hoch", "Sehr hoch", "Ultra hoch"], 2, [0, 0.06, 0.12, 0.20, 0.29], [0, 0.06, 0.13, 0.22, 0.32], [0, 0.1, 0.2, 0.3, 0.4], "cpu", "CPU & GPU", "Belastet die 6 Zen-4-Kerne besonders in Städten"),
+                makeLvl("Spieleffekte", ["Niedrig", "Mittel", "Hoch", "Sehr hoch", "Ultra hoch"], 2, [0, 0.04, 0.08, 0.14, 0.21], [0, 0.02, 0.05, 0.08, 0.12], [0, 0, 0.1, 0.1, 0.2], "gpu", "GPU", "Feuer-, Magie- und Treffereffekte"),
+                makeLvl("Beleuchtung", ["Niedrig", "Mittel", "Hoch", "Sehr hoch", "Ultra hoch"], 2, [0, 0.07, 0.15, 0.25, 0.36], [0, 0.02, 0.05, 0.08, 0.12], [0, 0.1, 0.2, 0.3, 0.4], "gpu", "GPU-Fresser", "Kostet in hohen Stufen spürbar GPU-Reserven"),
+                makeLvl("Partikel", ["Niedrig", "Mittel", "Hoch", "Sehr hoch", "Ultra hoch"], 2, [0, 0.03, 0.07, 0.12, 0.18], [0, 0.02, 0.04, 0.07, 0.11], [0, 0, 0.1, 0.1, 0.1], "gpu", "GPU", "Rauch und Funken in Kämpfen"),
+                makeLvl("Physik", ["Niedrig", "Mittel", "Hoch", "Sehr hoch", "Ultra hoch"], 2, [0, 0.01, 0.02, 0.03, 0.05], [0, 0.06, 0.14, 0.24, 0.35], [0, 0, 0, 0, 0], "cpu", "CPU-Fresser", "NPC- und Stoffphysik auf der Zen-4-CPU"),
+                makeLvl("Nachbearbeitung", ["Niedrig", "Mittel", "Hoch", "Sehr hoch", "Ultra hoch"], 2, [0, 0.04, 0.08, 0.13, 0.19], [0, 0, 0, 0, 0], [0, 0, 0.1, 0.1, 0.2], "gpu", "GPU", "SSAO und Nachbearbeitung"),
+                makeLvl("Shader-Qualität", ["Niedrig", "Mittel", "Hoch", "Sehr hoch", "Ultra hoch"], 2, [0, 0.07, 0.15, 0.25, 0.36], [0, 0.02, 0.05, 0.08, 0.12], [0, 0.1, 0.2, 0.3, 0.4], "gpu", "GPU-Fresser", "Material- und Shader-Berechnung"),
+                makeLvl("Schatten", ["Niedrig", "Mittel", "Hoch", "Sehr hoch", "Ultra hoch"], 2, [0, 0.09, 0.19, 0.31, 0.44], [0, 0.03, 0.08, 0.14, 0.21], [0, 0.1, 0.2, 0.4, 0.6], "gpu", "Größter FPS-Fresser", "Stärkster Regler für mehr FPS"),
+                makeLvl("Vegetation", ["Niedrig", "Mittel", "Hoch", "Sehr hoch", "Ultra hoch"], 2, [0, 0.05, 0.11, 0.18, 0.26], [0, 0.03, 0.06, 0.10, 0.15], [0, 0.1, 0.1, 0.2, 0.3], "gpu", "GPU", "Wälder und Wiesen"),
+                makeLvl("Volumetrische Effekte", ["Aus", "Niedrig", "Mittel", "Hoch", "Sehr hoch"], 1, [0, 0.08, 0.17, 0.28, 0.40], [0, 0, 0.01, 0.02, 0.04], [0, 0.1, 0.2, 0.3, 0.4], "gpu", "Extrem GPU-lastig", "Nebel und Lichtstrahlen"),
+                makeLvl("Wasser", ["Niedrig", "Mittel", "Hoch", "Sehr hoch", "Ultra hoch"], 2, [0, 0.04, 0.08, 0.13, 0.19], [0, 0, 0.01, 0.02, 0.03], [0, 0, 0.1, 0.1, 0.2], "gpu", "GPU", "Flüsse und Teiche")
               ]
             },
             {
-              title: "Sichtweite-Schieberegler (Menü unten)",
+              title: "Sichtweite-Schieberegler (1:1 Reihenfolge)",
               settings: [
-                makePct("Objekt-Sichtweite", 20, 100, 5, 45, 0.14, 0.28, "cpu", "CPU-Fresser", "Hohe Werte drücken die 1% Lows in Städten"),
-                makePct("LOD-Sichtweite (Detailgrad)", 20, 100, 5, 50, 0.12, 0.18, "cpu", "CPU & GPU", "Detailstufen für Gebäude und Objekte in der Ferne"),
-                makePct("Vegetations-Sichtweite", 20, 100, 5, 50, 0.15, 0.12, "gpu", "GPU", "Sichtweite von Bäumen, Büschen und Gras")
-              ]
-            }
-          ]
-        },
-        {
-          id: "helldivers2",
-          name: "Helldivers 2",
-          builtin: true,
-          hasHdPackOption: false,
-          supportsUpscaling: true,
-          upscalingNote: "<strong>Anzeige &amp; Skalierung (RDNA 3 / 28 CUs):</strong> Unterstützt inzwischen <strong>FSR 4</strong> bzw. FSR-Upscaling und Renderskalierungs-Stufen (<em>Nativ, Ultra-Qualität, Qualität, Ausbalanciert, Leistung</em>) direkt im Anzeige-Menü. Für RDNA 3 empfiehlt sich FSR (vor XeSS) mit moderater Skalierung statt Übersampling.",
-          baseGpuWeight: 1.15,
-          baseCpuCapFps: 105,
-          baseVramGb: 5.2,
-          sections: [
-            {
-              title: "Reiter: Anzeige (1:1 Reihenfolge)",
-              settings: [
-                { name: "Auflösung", type: "resolution", tag: "gpu", tagText: "GPU-Hauptlast", hint: "Ausgabeauflösung der Steam Machine" },
-                { name: "Anzeigemodus", type: "fixed", value: "Vollbild", tag: "cpu", tagText: "Frame-Pacing", hint: "Saubere Exklusiv-/Vollbildausgabe unter SteamOS" },
-                { name: "Renderskalierung", type: "upscale_mode", tag: "upscale", tagText: "Skalierungsstufe", hint: "Nativ, Ultra-Qualität, Qualität, Ausbalanciert oder Leistung" },
-                { name: "Upscaling / Kantenglättung (FSR 4 / TAA)", type: "upscale_tech", value: "FSR 4 / TAA (kein Übersampling)", tag: "upscale", tagText: "RDNA-3-Empfehlung", hint: "Auf 28 RDNA-3-CUs effizienter als Übersampling" },
-                { name: "V-Sync", type: "fixed", value: "Aus (SteamOS Limiter)", tag: "cpu", tagText: "Input-Lag", hint: "Bildrate über SteamOS begrenzen" }
-              ]
-            },
-            {
-              title: "Reiter: Grafik (1:1 Reihenfolge)",
-              settings: [
-                makePct("Bewegungsunschärfe", 0, 100, 25, 0, 0.03, 0, "gpu", "GPU", "0 % für klare Sicht bei schnellen Bewegungen"),
-                makeLvl("Tiefenschärfe", ["Aus", "Ein"], 0, [0, 0.03], [0, 0], [0, 0], "gpu", "GPU", "Aus für schärfere Hintergründe"),
-                makeLvl("Bloom", ["Aus", "Ein"], 1, [0, 0.02], [0, 0], [0, 0], "gpu", "GPU", "Geringer Einfluss auf die FPS"),
-                makePct("Schärfe", 0, 100, 5, 75, 0.01, 0, "upscale", "Bildschärfe", "Gleicht weichere Kanten bei aktiver Skalierung aus"),
-                makeLvl("Texturqualität", ["Niedrig", "Mittel", "Hoch", "Ultra"], 2, [0, 0.02, 0.04, 0.07], [0, 0, 0, 0], [0, 0.5, 1.2, 2.3], "vram", "VRAM-Fresser", "Auf 'Hoch' achten, damit der 8-GB-VRAM nicht überläuft"),
-                makeLvl("Objektdetail", ["Niedrig", "Mittel", "Hoch"], 1, [0, 0.05, 0.11], [0, 0.06, 0.14], [0, 0.1, 0.2], "cpu", "CPU & GPU", "Beeinflusst Geometrie bei vielen Gegnern"),
-                makeLvl("Renderdistanz", ["Niedrig", "Mittel", "Hoch", "Ultra"], 2, [0, 0.05, 0.10, 0.18], [0, 0.05, 0.12, 0.20], [0, 0.1, 0.2, 0.3], "cpu", "CPU-Fresser", "Wirkt auf Sichtweite und Zen-4-CPU"),
-                makeLvl("Schattenqualität", ["Niedrigst", "Niedrig", "Mittel", "Hoch", "Ultra"], 2, [0, 0.05, 0.11, 0.20, 0.31], [0, 0.02, 0.05, 0.09, 0.14], [0, 0.1, 0.2, 0.3, 0.5], "gpu", "FPS-Fresser", "'Mittel' bietet ein gutes Verhältnis aus Optik und FPS"),
-                makeLvl("Partikelqualität", ["Niedrigst", "Niedrig", "Mittel", "Hoch", "Ultra"], 2, [0, 0.04, 0.09, 0.16, 0.25], [0, 0.02, 0.05, 0.09, 0.14], [0, 0, 0.1, 0.2, 0.3], "gpu", "GPU & CPU", "Wichtig bei Explosionen und Effekten"),
-                makeLvl("Reflexionsqualität", ["Niedrigst", "Niedrig", "Mittel", "Hoch"], 1, [0, 0.05, 0.12, 0.22], [0, 0.01, 0.02, 0.04], [0, 0.1, 0.2, 0.3], "gpu", "GPU-Fresser", "Kostet auf feuchten/metallischen Flächen spürbar Leistung"),
-                makeLvl("Space-Qualität", ["Niedrig", "Hoch"], 1, [0, 0.02], [0, 0], [0, 0.1], "gpu", "GPU", "Orbit- und Weltraumdarstellung"),
-                makeLvl("Umgebungsverdeckung", ["Aus", "Ein"], 1, [0, 0.07], [0, 0], [0, 0.1], "gpu", "GPU", "Kontaktschatten zwischen Objekten"),
-                makeLvl("Screen-Space Global Illumination", ["Aus", "Ein"], 0, [0, 0.15], [0, 0.02], [0, 0.1], "gpu", "Extrem GPU-lastig", "Deaktivieren spart deutlich GPU-Leistung"),
-                makeLvl("Vegetations- und Gerölldichte", ["Niedrig", "Mittel", "Hoch"], 1, [0, 0.05, 0.11], [0, 0.04, 0.09], [0, 0.1, 0.2], "gpu", "GPU", "Bewachsung und Geröll auf Planeten"),
-                makeLvl("Terrainqualität", ["Niedrig", "Mittel", "Hoch", "Ultra"], 2, [0, 0.03, 0.06, 0.11], [0, 0.01, 0.02, 0.04], [0, 0.1, 0.2, 0.3], "gpu", "GPU", "Boden- und Geländestruktur"),
-                makeLvl("Volumetrischer Nebel", ["Niedrigst", "Niedrig", "Mittel", "Hoch"], 1, [0, 0.06, 0.14, 0.24], [0, 0.01, 0.02, 0.03], [0, 0.1, 0.2, 0.3], "gpu", "FPS-Fresser", "Dichter Nebel belastet die GPU stark"),
-                makeLvl("Volumetrische Wolken", ["Niedrigst", "Niedrig", "Mittel", "Hoch"], 1, [0, 0.05, 0.11, 0.19], [0, 0, 0.01, 0.02], [0, 0.1, 0.2, 0.3], "gpu", "GPU-Fresser", "Wolkenschichten in höheren Stufen GPU-intensiv"),
-                makeLvl("Beleuchtungsqualität", ["Niedrig", "Mittel", "Hoch"], 1, [0, 0.06, 0.14], [0, 0.02, 0.04], [0, 0.1, 0.2], "gpu", "GPU", "Lichtquellen und Lichtstimmung"),
-                makeLvl("Kantenglättung", ["Aus", "Ein"], 1, [0, 0.04], [0, 0], [0, 0.1], "gpu", "GPU", "Glättet feine Kanten"),
-                makeLvl("Asynchrones Computing", ["Aus", "Ein"], 1, [0, -0.04], [0, 0], [0, 0], "upscale", "RDNA-3-Bonus", "Auf RDNA 3 aktiv lassen")
+                makePct("Objekt-Sichtweite", 20, 100, 5, 45, 0.16, 0.32, "cpu", "CPU-Fresser", "Hohe Werte drücken die 1% Lows in Städten"),
+                makePct("LOD-Sichtweite (Detailgrad)", 20, 100, 5, 50, 0.14, 0.20, "cpu", "CPU & GPU", "Detailstufen in der Ferne"),
+                makePct("Vegetations-Sichtweite", 20, 100, 5, 50, 0.17, 0.14, "gpu", "GPU", "Sichtweite von Bäumen und Gras")
               ]
             }
           ]
@@ -768,7 +769,7 @@
           builtin: true,
           hasHdPackOption: false,
           supportsUpscaling: true,
-          upscalingNote: "<strong>Skalierung &amp; Bildqualität:</strong> Über dynamische Skalierung / FSR lässt sich die GPU-Last auf den 28 RDNA-3-CUs gut abfedern; in dichten Wäldern helfen zusätzlich Schatten, Gras und Sichtweite.",
+          upscalingNote: "<strong>Skalierung &amp; Qualität:</strong> Über die Skalierung sowie Schatten, Gras, Nebel und Sichtweite lässt sich die Leistung auf den 28 RDNA-3-CUs gezielt an deinen Fokus anpassen.",
           baseGpuWeight: 1.12,
           baseCpuCapFps: 102,
           baseVramGb: 4.8,
@@ -777,37 +778,37 @@
               title: "Anzeige (1:1 Reihenfolge)",
               settings: [
                 { name: "Auflösung", type: "resolution", tag: "gpu", tagText: "GPU-Hauptlast", hint: "Ausgabeauflösung der Steam Machine" },
-                { name: "Vollbildmodus", type: "fixed", value: "Exklusiver Vollbildmodus", tag: "cpu", tagText: "Frame-Pacing", hint: "Saubere Ausgabe ohne Fenstermodus-Overhead" },
-                { name: "V-Sync", type: "fixed", value: "Aus (SteamOS Limiter)", tag: "cpu", tagText: "Input-Lag", hint: "FPS-Begrenzung über SteamOS" }
+                { name: "Vollbildmodus", type: "fixed", value: "Exklusiver Vollbildmodus", tag: "cpu", tagText: "Frame-Pacing", hint: "Saubere Ausgabe unter SteamOS" },
+                { name: "V-Sync", type: "fixed", value: "Aus (SteamOS Limiter)", tag: "cpu", tagText: "Input-Lag", hint: "Framerate über SteamOS begrenzen" }
               ]
             },
             {
               title: "Qualität (1:1 Reihenfolge)",
               settings: [
-                makeLvl("Sichtweite", ["Ultra niedrig", "Niedrig", "Mittel", "Hoch", "Ultra"], 2, [0, 0.04, 0.09, 0.16, 0.24], [0, 0.04, 0.09, 0.16, 0.24], [0, 0.1, 0.2, 0.3, 0.4], "cpu", "CPU & GPU", "Beeinflusst Wald- und Basis-Sichtweite"),
-                makeLvl("Umgebungsverdeckung", ["Aus", "Niedrig", "Mittel", "Hoch", "Ultra"], 2, [0, 0.03, 0.06, 0.10, 0.15], [0, 0, 0, 0, 0], [0, 0.1, 0.1, 0.2, 0.2], "gpu", "GPU", "Kontaktschatten im Unterholz"),
-                makeLvl("Nebelqualität", ["Aus", "Niedrig", "Mittel", "Hoch", "Ultra"], 1, [0, 0.04, 0.08, 0.14, 0.20], [0, 0, 0.01, 0.02, 0.03], [0, 0.1, 0.1, 0.2, 0.2], "gpu", "GPU", "Waldnebel und Atmosphärendichte"),
-                makeLvl("Anisotrope Texturen", ["Aus", "Ein"], 1, [0, 0.02], [0, 0], [0, 0.1], "gpu", "GPU", "Schärfere Texturen in flachem Winkel"),
-                makeLvl("Schattenqualität", ["Ultra niedrig", "Niedrig", "Mittel", "Hoch", "Ultra"], 2, [0, 0.05, 0.11, 0.19, 0.29], [0, 0.02, 0.05, 0.09, 0.14], [0, 0.1, 0.2, 0.3, 0.4], "gpu", "FPS-Fresser", "Schatten im Wald und rund um Basen"),
-                makeLvl("Wolken", ["Niedrig", "Mittel", "Hoch", "Ultra"], 1, [0, 0.04, 0.09, 0.15], [0, 0, 0.01, 0.02], [0, 0.1, 0.1, 0.2], "gpu", "GPU", "Himmels- und Wolkendarstellung"),
-                makeLvl("Gras", ["Niedrig", "Mittel", "Hoch", "Ultra"], 2, [0, 0.05, 0.11, 0.19], [0, 0.03, 0.07, 0.12], [0, 0.1, 0.1, 0.2], "gpu", "GPU & CPU", "Grasdichte auf Lichtungen und Wiesen"),
-                makeLvl("Wasser", ["Niedrig", "Mittel", "Hoch", "Ultra"], 2, [0, 0.02, 0.05, 0.09], [0, 0, 0.01, 0.02], [0, 0.1, 0.1, 0.2], "gpu", "GPU", "Flüsse, Seen und Küsten"),
-                makeLvl("Parallaxe-Distanz", ["Niedrig", "Mittel", "Hoch", "Ultra"], 2, [0, 0.03, 0.06, 0.10], [0, 0.01, 0.02, 0.04], [0, 0, 0.1, 0.1], "gpu", "GPU", "Oberflächentiefe auf Distanz"),
-                makeLvl("Billboard-Qualität", ["Niedrig", "Mittel", "Hoch", "Ultra"], 2, [0, 0.03, 0.06, 0.10], [0, 0.02, 0.04, 0.07], [0, 0.1, 0.1, 0.2], "gpu", "GPU", "Entfernte Baum- und Objekt-Billboards"),
-                makeLvl("Texturauflösung", ["Achtel", "Viertel", "Halb", "Voll"], 2, [0, 0.02, 0.04, 0.07], [0, 0, 0, 0], [0, 0.4, 1.0, 1.9], "vram", "VRAM", "Achtet auf das 8-GB-VRAM-Budget")
+                makeLvl("Sichtweite", ["Ultra niedrig", "Niedrig", "Mittel", "Hoch", "Ultra"], 2, [0, 0.05, 0.11, 0.19, 0.28], [0, 0.05, 0.11, 0.19, 0.28], [0, 0.1, 0.2, 0.3, 0.4], "cpu", "CPU & GPU", "Wald- und Basis-Sichtweite"),
+                makeLvl("Umgebungsverdeckung", ["Aus", "Niedrig", "Mittel", "Hoch", "Ultra"], 2, [0, 0.04, 0.08, 0.13, 0.19], [0, 0, 0, 0, 0], [0, 0.1, 0.1, 0.2, 0.2], "gpu", "GPU", "Kontaktschatten im Unterholz"),
+                makeLvl("Nebelqualität", ["Aus", "Niedrig", "Mittel", "Hoch", "Ultra"], 1, [0, 0.05, 0.10, 0.17, 0.25], [0, 0, 0.01, 0.02, 0.04], [0, 0.1, 0.1, 0.2, 0.2], "gpu", "GPU", "Waldnebel und Atmosphäre"),
+                makeLvl("Anisotrope Texturen", ["Aus", "Ein"], 1, [0, 0.02], [0, 0], [0, 0.1], "gpu", "GPU", "Schärfere Texturen im Winkel"),
+                makeLvl("Schattenqualität", ["Ultra niedrig", "Niedrig", "Mittel", "Hoch", "Ultra"], 2, [0, 0.06, 0.14, 0.23, 0.34], [0, 0.03, 0.06, 0.11, 0.16], [0, 0.1, 0.2, 0.3, 0.4], "gpu", "FPS-Fresser", "Schatten im Wald und an Basen"),
+                makeLvl("Wolken", ["Niedrig", "Mittel", "Hoch", "Ultra"], 1, [0, 0.05, 0.11, 0.18], [0, 0, 0.01, 0.02], [0, 0.1, 0.1, 0.2], "gpu", "GPU", "Wolken- und Himmelsdarstellung"),
+                makeLvl("Gras", ["Niedrig", "Mittel", "Hoch", "Ultra"], 2, [0, 0.06, 0.14, 0.23], [0, 0.04, 0.09, 0.15], [0, 0.1, 0.1, 0.2], "gpu", "GPU & CPU", "Grasdichte auf Lichtungen und Wiesen"),
+                makeLvl("Wasser", ["Niedrig", "Mittel", "Hoch", "Ultra"], 2, [0, 0.03, 0.07, 0.12], [0, 0, 0.01, 0.02], [0, 0.1, 0.1, 0.2], "gpu", "GPU", "Flüsse, Seen und Küsten"),
+                makeLvl("Parallaxe-Distanz", ["Niedrig", "Mittel", "Hoch", "Ultra"], 2, [0, 0.04, 0.08, 0.13], [0, 0.01, 0.03, 0.05], [0, 0, 0.1, 0.1], "gpu", "GPU", "Oberflächentiefe auf Distanz"),
+                makeLvl("Billboard-Qualität", ["Niedrig", "Mittel", "Hoch", "Ultra"], 2, [0, 0.04, 0.08, 0.13], [0, 0.02, 0.05, 0.08], [0, 0.1, 0.1, 0.2], "gpu", "GPU", "Entfernte Baum- und Objekt-Billboards"),
+                makeLvl("Texturauflösung", ["Achtel", "Viertel", "Halb", "Voll"], 2, [0, 0.03, 0.06, 0.10], [0, 0, 0, 0], [0, 0.4, 1.0, 1.9], "vram", "VRAM", "8-GB-VRAM-Budget im Blick behalten")
               ]
             },
             {
               title: "Features & Stil (1:1 Reihenfolge)",
               settings: [
-                makeLvl("Kantenglättung", ["Aus", "TAA"], 1, [0, 0.04], [0, 0], [0, 0.1], "gpu", "GPU", "TAA glättet Kanten und Blätter"),
+                makeLvl("Kantenglättung", ["Aus", "TAA"], 1, [0, 0.05], [0, 0], [0, 0.1], "gpu", "GPU", "TAA glättet Kanten und Blätter"),
                 { name: "Skalierung / Dynamische Auflösung", type: "upscale_mode", tag: "upscale", tagText: "Skalierung", hint: "Unterstützt Skalierung zur Entlastung der GPU" },
-                makeLvl("Bloom", ["Aus", "Ein"], 1, [0, 0.02], [0, 0], [0, 0], "gpu", "GPU", "Leichter Lichtschein"),
-                makeLvl("Screen-Space-Reflexionen", ["Aus", "Ein"], 1, [0, 0.05], [0, 0], [0, 0.1], "gpu", "GPU", "Reflexionen auf Wasser und nassen Flächen"),
+                makeLvl("Bloom", ["Aus", "Ein"], 1, [0, 0.02], [0, 0], [0, 0], "gpu", "GPU", "Lichtschein"),
+                makeLvl("Screen-Space-Reflexionen", ["Aus", "Ein"], 1, [0, 0.06], [0, 0], [0, 0.1], "gpu", "GPU", "Reflexionen auf Wasser und nassen Flächen"),
                 makeLvl("Bewegungsunschärfe", ["Aus", "Ein"], 0, [0, 0.02], [0, 0], [0, 0], "gpu", "GPU", "Aus für klarere Sicht"),
-                makeLvl("Mikroschattierung", ["Aus", "Ein"], 1, [0, 0.03], [0, 0], [0, 0], "gpu", "GPU", "Feine Kontaktschatten"),
-                makeLvl("Kontaktschatten", ["Aus", "Ein"], 1, [0, 0.04], [0, 0], [0, 0], "gpu", "GPU", "Zusätzliche Schatten an nahen Objekten"),
-                makeLvl("Chromatische Aberration", ["Aus", "Ein"], 0, [0, 0.01], [0, 0], [0, 0], "gpu", "GPU", "Farbsäume an den Bildrändern"),
+                makeLvl("Mikroschattierung", ["Aus", "Ein"], 1, [0, 0.04], [0, 0], [0, 0], "gpu", "GPU", "Feine Kontaktschatten"),
+                makeLvl("Kontaktschatten", ["Aus", "Ein"], 1, [0, 0.05], [0, 0], [0, 0], "gpu", "GPU", "Zusätzliche Schatten an nahen Objekten"),
+                makeLvl("Chromatische Aberration", ["Aus", "Ein"], 0, [0, 0.01], [0, 0], [0, 0], "gpu", "GPU", "Farbsäume an Bildrändern"),
                 makeLvl("Filmkorn", ["Aus", "Ein"], 0, [0, 0.01], [0, 0], [0, 0], "gpu", "GPU", "Aus für ein sauberes Bild")
               ]
             }
@@ -830,11 +831,11 @@
                 { name: "Auflösung", type: "resolution", tag: "gpu", tagText: "GPU-Hauptlast", hint: "Ausgabeauflösung der Steam Machine" },
                 { name: "Fenstermodus", type: "fixed", value: "Vollbild", tag: "cpu", tagText: "Frame-Pacing", hint: "Saubere Ausgabe unter SteamOS" },
                 { name: "V-Sync", type: "fixed", value: "Aus (SteamOS Limiter)", tag: "cpu", tagText: "Input-Lag", hint: "Framerate über SteamOS begrenzen" },
-                makeLvl("Schattenqualität", ["Niedrig", "Mittel", "Hoch"], 1, [0, 0.06, 0.14], [0, 0.02, 0.05], [0, 0.1, 0.2], "gpu", "GPU", "Schatten über Kuppeln, Drohnen und Gelände"),
-                makeLvl("Texturqualität", ["Niedrig", "Mittel", "Hoch"], 2, [0, 0.02, 0.04], [0, 0, 0], [0, 0.4, 0.9], "vram", "VRAM", "Mars-Oberfläche und Gebäude-Texturen"),
-                makeLvl("Beleuchtung / Lichter", ["Niedrig", "Mittel", "Hoch"], 2, [0, 0.04, 0.09], [0, 0.01, 0.03], [0, 0.1, 0.2], "gpu", "GPU", "Beleuchtung bei Nacht und in Kuppeln"),
-                makeLvl("Antialiasing", ["Aus", "FXAA", "MSAA 2x", "MSAA 4x"], 1, [0, 0.03, 0.09, 0.18], [0, 0, 0, 0], [0, 0.1, 0.2, 0.3], "gpu", "GPU", "MSAA kostet bei vielen Gebäuden spürbar GPU-Leistung"),
-                makeLvl("Umgebungsverdeckung", ["Aus", "Ein"], 1, [0, 0.04], [0, 0], [0, 0.1], "gpu", "GPU", "Tiefenwirkung in Kuppeln und Kratern")
+                makeLvl("Schattenqualität", ["Niedrig", "Mittel", "Hoch"], 1, [0, 0.08, 0.18], [0, 0.03, 0.06], [0, 0.1, 0.2], "gpu", "GPU", "Schatten über Kuppeln, Drohnen und Gelände"),
+                makeLvl("Texturqualität", ["Niedrig", "Mittel", "Hoch"], 2, [0, 0.03, 0.06], [0, 0, 0], [0, 0.4, 0.9], "vram", "VRAM", "Mars-Oberfläche und Gebäude-Texturen"),
+                makeLvl("Beleuchtung / Lichter", ["Niedrig", "Mittel", "Hoch"], 2, [0, 0.05, 0.12], [0, 0.02, 0.04], [0, 0.1, 0.2], "gpu", "GPU", "Beleuchtung bei Nacht und in Kuppeln"),
+                makeLvl("Antialiasing", ["Aus", "FXAA", "MSAA 2x", "MSAA 4x"], 1, [0, 0.04, 0.11, 0.22], [0, 0, 0, 0], [0, 0.1, 0.2, 0.3], "gpu", "GPU", "MSAA kostet bei vielen Gebäuden spürbar GPU-Leistung"),
+                makeLvl("Umgebungsverdeckung", ["Aus", "Ein"], 1, [0, 0.05], [0, 0], [0, 0.1], "gpu", "GPU", "Tiefenwirkung in Kuppeln und Kratern")
               ]
             }
           ]
@@ -845,7 +846,7 @@
           builtin: true,
           hasHdPackOption: false,
           supportsUpscaling: true,
-          upscalingNote: "<strong>Skalierung &amp; Grafik:</strong> Mit aktivem Upscaling / Renderskalierung lassen sich auf den 28 RDNA-3-CUs hohe Bildraten halten; Raytracing sollte auf der Steam Machine aus bleiben, damit die FPS stabil bleiben.",
+          upscalingNote: "<strong>Skalierung &amp; Grafik:</strong> Mit Skalierung lassen sich auf den 28 RDNA-3-CUs hohe Bildraten erreichen; Raytracing sollte für stabile FPS aus bleiben.",
           baseGpuWeight: 1.05,
           baseCpuCapFps: 112,
           baseVramGb: 4.5,
@@ -856,19 +857,19 @@
                 { name: "Auflösung", type: "resolution", tag: "gpu", tagText: "GPU-Hauptlast", hint: "Ausgabeauflösung der Steam Machine" },
                 { name: "Anzeigemodus", type: "fixed", value: "Vollbild", tag: "cpu", tagText: "Frame-Pacing", hint: "Saubere Vollbildausgabe unter SteamOS" },
                 { name: "V-Sync", type: "fixed", value: "Aus (SteamOS Limiter)", tag: "cpu", tagText: "Input-Lag", hint: "Framerate über SteamOS begrenzen" },
-                { name: "Skalierungsmodus", type: "upscale_mode", tag: "upscale", tagText: "FPS-Hebel", hint: "Entlastet die RDNA-3-GPU in dichten Cyber-Szenen" }
+                { name: "Skalierungsmodus", type: "upscale_mode", tag: "upscale", tagText: "FPS-Hebel", hint: "Entlastet die RDNA-3-GPU in dichten Szenen" }
               ]
             },
             {
               title: "Grafikqualität (1:1 Reihenfolge)",
               settings: [
-                makeLvl("Raytracing", ["Aus", "Ein"], 0, [0, 0.38], [0, 0.08], [0, 0.7], "gpu", "Starker FPS-Fresser", "Auf 28 RDNA-3-CUs für flüssige FPS deaktiviert lassen"),
-                makeLvl("Texturqualität", ["Niedrig", "Mittel", "Hoch", "Ultra"], 2, [0, 0.02, 0.04, 0.07], [0, 0, 0, 0], [0, 0.4, 1.0, 1.8], "vram", "VRAM", "Dichte Cyber-Umgebungen im 8-GB-VRAM-Rahmen"),
-                makeLvl("Schattenqualität", ["Niedrig", "Mittel", "Hoch", "Ultra"], 2, [0, 0.07, 0.15, 0.25], [0, 0.02, 0.04, 0.07], [0, 0.1, 0.2, 0.3], "gpu", "FPS-Fresser", "Viele Licht- und Schattenquellen in den Bezirken"),
-                makeLvl("Reflexionen", ["Niedrig", "Mittel", "Hoch", "Ultra"], 2, [0, 0.06, 0.13, 0.22], [0, 0.01, 0.02, 0.04], [0, 0.1, 0.2, 0.3], "gpu", "GPU", "Nasse Straßen und Neon-Reflexionen"),
-                makeLvl("Umgebungsverdeckung", ["Aus", "Niedrig", "Mittel", "Hoch"], 2, [0, 0.03, 0.07, 0.12], [0, 0, 0, 0], [0, 0.1, 0.1, 0.2], "gpu", "GPU", "Kontaktschatten zwischen Figuren und Objekten"),
-                makeLvl("Partikel- & Lichteffekte", ["Niedrig", "Mittel", "Hoch", "Ultra"], 2, [0, 0.04, 0.09, 0.16], [0, 0.02, 0.04, 0.07], [0, 0.1, 0.1, 0.2], "gpu", "GPU & CPU", "Waffenfeuer, Funken und Effekte im Kampf"),
-                makeLvl("Nachbearbeitung", ["Niedrig", "Mittel", "Hoch"], 2, [0, 0.03, 0.07], [0, 0, 0], [0, 0, 0.1], "gpu", "GPU", "Leichte Nachbearbeitungseffekte")
+                makeLvl("Raytracing", ["Aus", "Ein"], 0, [0, 0.42], [0, 0.09], [0, 0.7], "gpu", "Starker FPS-Fresser", "Für stabile FPS deaktiviert lassen"),
+                makeLvl("Texturqualität", ["Niedrig", "Mittel", "Hoch", "Ultra"], 2, [0, 0.03, 0.06, 0.10], [0, 0, 0, 0], [0, 0.4, 1.0, 1.8], "vram", "VRAM", "8-GB-VRAM-Budget im Blick behalten"),
+                makeLvl("Schattenqualität", ["Niedrig", "Mittel", "Hoch", "Ultra"], 2, [0, 0.08, 0.18, 0.30], [0, 0.03, 0.06, 0.10], [0, 0.1, 0.2, 0.3], "gpu", "FPS-Fresser", "Schattenquellen in den Bezirken"),
+                makeLvl("Reflexionen", ["Niedrig", "Mittel", "Hoch", "Ultra"], 2, [0, 0.07, 0.16, 0.26], [0, 0.01, 0.03, 0.05], [0, 0.1, 0.2, 0.3], "gpu", "GPU", "Nasse Straßen und Reflexionen"),
+                makeLvl("Umgebungsverdeckung", ["Aus", "Niedrig", "Mittel", "Hoch"], 2, [0, 0.04, 0.09, 0.15], [0, 0, 0, 0], [0, 0.1, 0.1, 0.2], "gpu", "GPU", "Kontaktschatten"),
+                makeLvl("Partikel- & Lichteffekte", ["Niedrig", "Mittel", "Hoch", "Ultra"], 2, [0, 0.05, 0.11, 0.19], [0, 0.02, 0.05, 0.08], [0, 0.1, 0.1, 0.2], "gpu", "GPU & CPU", "Waffenfeuer und Effekte im Kampf"),
+                makeLvl("Nachbearbeitung", ["Niedrig", "Mittel", "Hoch"], 2, [0, 0.04, 0.09], [0, 0, 0], [0, 0, 0.1], "gpu", "GPU", "Nachbearbeitungseffekte")
               ]
             }
           ]
@@ -879,7 +880,7 @@
           builtin: true,
           hasHdPackOption: false,
           supportsUpscaling: true,
-          upscalingNote: "<strong>Skalierung &amp; Grafik:</strong> Mit aktivem Upscaling / Renderskalierung lassen sich auf den 28 RDNA-3-CUs hohe Bildraten erzielen; Schatten, Umgebungsverdeckung und Blattwerk sind die wichtigsten Stellschrauben.",
+          upscalingNote: "<strong>Skalierung &amp; Grafik:</strong> Mit Skalierung lassen sich auf den 28 RDNA-3-CUs hohe FPS erzielen; Schatten, Umgebungsverdeckung und Blattwerk sind die stärksten Regler.",
           baseGpuWeight: 1.02,
           baseCpuCapFps: 118,
           baseVramGb: 4.4,
@@ -896,14 +897,14 @@
             {
               title: "Grafikqualität (1:1 Reihenfolge)",
               settings: [
-                makeLvl("Texturdetails", ["Niedrig", "Mittel", "Hoch", "Ultra"], 2, [0, 0.02, 0.04, 0.07], [0, 0, 0, 0], [0, 0.4, 0.9, 1.7], "vram", "VRAM", "Comic-Texturen im 8-GB-VRAM-Budget"),
-                makeLvl("Materialqualität", ["Niedrig", "Mittel", "Hoch", "Ultra"], 2, [0, 0.03, 0.07, 0.12], [0, 0.01, 0.02, 0.04], [0, 0.1, 0.1, 0.2], "gpu", "GPU", "Oberflächen- und Rüstungsdetails"),
-                makeLvl("Anisotrope Filterung", ["2x", "4x", "8x", "16x"], 3, [0, 0.01, 0.02, 0.03], [0, 0, 0, 0], [0, 0, 0.1, 0.1], "gpu", "GPU", "16x sorgt für klare Bodentexturen"),
-                makeLvl("Schattenqualität", ["Niedrig", "Mittel", "Hoch", "Ultra"], 2, [0, 0.07, 0.15, 0.25], [0, 0.02, 0.04, 0.07], [0, 0.1, 0.2, 0.3], "gpu", "FPS-Fresser", "Schattenwurf in Kämpfen und offenen Gebieten"),
-                makeLvl("Sichtweite", ["Niedrig", "Mittel", "Hoch", "Ultra"], 2, [0, 0.04, 0.09, 0.16], [0, 0.04, 0.09, 0.16], [0, 0.1, 0.2, 0.3], "cpu", "CPU & GPU", "Sichtweite von Gegnern und Umgebung"),
-                makeLvl("Umgebungsverdeckung", ["Aus", "Niedrig", "Mittel", "Hoch", "Ultra"], 2, [0, 0.03, 0.06, 0.10, 0.15], [0, 0, 0, 0, 0], [0, 0.1, 0.1, 0.2, 0.2], "gpu", "GPU", "Kontaktschatten zwischen Objekten"),
-                makeLvl("Volumetrischer Nebel", ["Aus", "Niedrig", "Mittel", "Hoch"], 1, [0, 0.05, 0.11, 0.19], [0, 0, 0.01, 0.02], [0, 0.1, 0.1, 0.2], "gpu", "GPU", "Licht- und Nebeleffekte"),
-                makeLvl("Blattwerk", ["Niedrig", "Mittel", "Hoch", "Ultra"], 2, [0, 0.04, 0.09, 0.16], [0, 0.02, 0.04, 0.07], [0, 0.1, 0.1, 0.2], "gpu", "GPU", "Pflanzen- und Grasdichte")
+                makeLvl("Texturdetails", ["Niedrig", "Mittel", "Hoch", "Ultra"], 2, [0, 0.03, 0.06, 0.10], [0, 0, 0, 0], [0, 0.4, 0.9, 1.7], "vram", "VRAM", "8-GB-VRAM-Budget im Blick behalten"),
+                makeLvl("Materialqualität", ["Niedrig", "Mittel", "Hoch", "Ultra"], 2, [0, 0.04, 0.09, 0.15], [0, 0.01, 0.03, 0.05], [0, 0.1, 0.1, 0.2], "gpu", "GPU", "Oberflächen- und Rüstungsdetails"),
+                makeLvl("Anisotrope Filterung", ["2x", "4x", "8x", "16x"], 3, [0, 0.01, 0.02, 0.04], [0, 0, 0, 0], [0, 0, 0.1, 0.1], "gpu", "GPU", "Scharfe Bodentexturen"),
+                makeLvl("Schattenqualität", ["Niedrig", "Mittel", "Hoch", "Ultra"], 2, [0, 0.08, 0.18, 0.30], [0, 0.03, 0.06, 0.10], [0, 0.1, 0.2, 0.3], "gpu", "FPS-Fresser", "Schattenwurf in Kämpfen"),
+                makeLvl("Sichtweite", ["Niedrig", "Mittel", "Hoch", "Ultra"], 2, [0, 0.05, 0.11, 0.19], [0, 0.05, 0.11, 0.19], [0, 0.1, 0.2, 0.3], "cpu", "CPU & GPU", "Sichtweite von Umgebung und Gegnern"),
+                makeLvl("Umgebungsverdeckung", ["Aus", "Niedrig", "Mittel", "Hoch", "Ultra"], 2, [0, 0.04, 0.08, 0.13, 0.19], [0, 0, 0, 0, 0], [0, 0.1, 0.1, 0.2, 0.2], "gpu", "GPU", "Kontaktschatten"),
+                makeLvl("Volumetrischer Nebel", ["Aus", "Niedrig", "Mittel", "Hoch"], 1, [0, 0.06, 0.13, 0.22], [0, 0, 0.01, 0.02], [0, 0.1, 0.1, 0.2], "gpu", "GPU", "Licht- und Nebeleffekte"),
+                makeLvl("Blattwerk", ["Niedrig", "Mittel", "Hoch", "Ultra"], 2, [0, 0.05, 0.11, 0.19], [0, 0.03, 0.06, 0.10], [0, 0.1, 0.1, 0.2], "gpu", "GPU", "Pflanzen- und Grasdichte")
               ]
             }
           ]
@@ -914,7 +915,7 @@
           builtin: true,
           hasHdPackOption: false,
           supportsUpscaling: true,
-          upscalingNote: "<strong>Skalierung &amp; Grafik:</strong> Auf den 28 RDNA-3-CUs hilft Upscaling besonders in 1440p/4K; bei RDR2 bringen Wasser-, Reflexions-, Volumetrik- und Schatten-Regler oft den größten FPS-Gewinn ohne stark sichtbare Einbußen.",
+          upscalingNote: "<strong>Skalierung &amp; Grafik:</strong> Mit Skalierung sowie angepassten Schatten-, Wasser-, Reflexions- und Volumetrik-Reglern lässt sich die Last auf den 28 RDNA-3-CUs gut ausbalancieren.",
           baseGpuWeight: 1.20,
           baseCpuCapFps: 100,
           baseVramGb: 5.0,
@@ -931,21 +932,21 @@
             {
               title: "Grafikeinstellungen (1:1 Reihenfolge)",
               settings: [
-                makeLvl("Texturqualität", ["Niedrig", "Mittel", "Hoch", "Ultra"], 2, [0, 0.02, 0.04, 0.07], [0, 0, 0, 0], [0, 0.5, 1.3, 2.3], "vram", "VRAM-Fresser", "Für 8 GB VRAM ist 'Hoch' meist der sicherste Sweetspot"),
-                makeLvl("Anisotrope Filterung", ["Aus", "2x", "4x", "8x", "16x"], 3, [0, 0.01, 0.02, 0.03, 0.05], [0, 0, 0, 0, 0], [0, 0, 0.1, 0.1, 0.2], "gpu", "GPU", "8x bis 16x für scharfe Bodentexturen"),
-                makeLvl("Beleuchtungsqualität", ["Niedrig", "Mittel", "Hoch", "Ultra"], 2, [0, 0.06, 0.13, 0.23], [0, 0.02, 0.04, 0.07], [0, 0.1, 0.2, 0.3], "gpu", "GPU-Fresser", "Vor allem nachts und in Städten relevant"),
-                makeLvl("Globale Beleuchtung", ["Niedrig", "Mittel", "Hoch", "Ultra"], 1, [0, 0.05, 0.11, 0.19], [0, 0.01, 0.02, 0.04], [0, 0.1, 0.1, 0.2], "gpu", "GPU", "Indirektes Licht in Innenräumen und Schatten"),
-                makeLvl("Schattenqualität", ["Niedrig", "Mittel", "Hoch", "Ultra"], 2, [0, 0.08, 0.17, 0.29], [0, 0.02, 0.05, 0.09], [0, 0.1, 0.2, 0.4], "gpu", "FPS-Fresser", "Großer Einfluss auf die GPU-Auslastung"),
-                makeLvl("Fern-Schattenqualität", ["Niedrig", "Mittel", "Hoch", "Ultra"], 1, [0, 0.05, 0.11, 0.19], [0, 0.02, 0.04, 0.07], [0, 0.1, 0.1, 0.2], "gpu", "GPU", "Schatten in weiten Landschaften"),
-                makeLvl("SSAO (Umgebungsverdeckung)", ["Aus", "Niedrig", "Mittel", "Hoch", "Ultra"], 2, [0, 0.03, 0.06, 0.10, 0.15], [0, 0, 0, 0, 0], [0, 0.1, 0.1, 0.2, 0.2], "gpu", "GPU", "Kontaktschatten und Tiefe"),
-                makeLvl("Reflexionsqualität", ["Niedrig", "Mittel", "Hoch", "Ultra"], 1, [0, 0.06, 0.13, 0.22], [0, 0.01, 0.02, 0.04], [0, 0.1, 0.2, 0.3], "gpu", "GPU-Fresser", "Spiegelungen auf Wasser und Oberflächen"),
-                makeLvl("Spiegelqualität", ["Niedrig", "Mittel", "Hoch", "Ultra"], 1, [0, 0.03, 0.06, 0.10], [0, 0, 0.01, 0.02], [0, 0.1, 0.1, 0.2], "gpu", "GPU", "Reflektierende Flächen in Gebäuden"),
-                makeLvl("Wasserqualität", ["Niedrig", "Mittel", "Hoch", "Ultra"], 1, [0, 0.06, 0.13, 0.22], [0, 0.01, 0.02, 0.04], [0, 0.1, 0.2, 0.3], "gpu", "GPU-Fresser", "Flüsse, Seen und Wasserphysik"),
-                makeLvl("Volumetrik-Qualität", ["Niedrig", "Mittel", "Hoch", "Ultra"], 1, [0, 0.08, 0.17, 0.29], [0, 0.01, 0.02, 0.04], [0, 0.1, 0.2, 0.3], "gpu", "Starker FPS-Fresser", "Nebel, Rauch und Lichtstrahlen"),
-                makeLvl("Partikelqualität", ["Niedrig", "Mittel", "Hoch", "Ultra"], 2, [0, 0.04, 0.09, 0.16], [0, 0.02, 0.04, 0.07], [0, 0.1, 0.1, 0.2], "gpu", "GPU & CPU", "Funken, Staub und Explosionen"),
-                makeLvl("Tessellation", ["Aus", "Niedrig", "Mittel", "Hoch", "Ultra"], 1, [0, 0.04, 0.09, 0.15, 0.23], [0, 0.01, 0.02, 0.03, 0.05], [0, 0.1, 0.1, 0.2, 0.2], "gpu", "GPU", "Zusätzliche Geometrie auf Schlamm, Schnee und Steinen"),
-                makePct("Geometrie-Detailgrad", 20, 100, 5, 50, 0.12, 0.24, "cpu", "CPU & GPU", "Beeinflusst Objekt- und Städte-Last auf der CPU"),
-                makePct("Gras-Detailgrad", 10, 100, 5, 45, 0.16, 0.12, "gpu", "GPU", "Dichte der Grasflächen in der offenen Welt")
+                makeLvl("Texturqualität", ["Niedrig", "Mittel", "Hoch", "Ultra"], 2, [0, 0.03, 0.06, 0.10], [0, 0, 0, 0], [0, 0.5, 1.3, 2.3], "vram", "VRAM-Fresser", "Für 8 GB VRAM im Blick behalten"),
+                makeLvl("Anisotrope Filterung", ["Aus", "2x", "4x", "8x", "16x"], 3, [0, 0.01, 0.02, 0.04, 0.06], [0, 0, 0, 0, 0], [0, 0, 0.1, 0.1, 0.2], "gpu", "GPU", "Scharfe Bodentexturen"),
+                makeLvl("Beleuchtungsqualität", ["Niedrig", "Mittel", "Hoch", "Ultra"], 2, [0, 0.07, 0.16, 0.27], [0, 0.02, 0.05, 0.09], [0, 0.1, 0.2, 0.3], "gpu", "GPU-Fresser", "Beleuchtung nachts und in Städten"),
+                makeLvl("Globale Beleuchtung", ["Niedrig", "Mittel", "Hoch", "Ultra"], 1, [0, 0.06, 0.13, 0.22], [0, 0.01, 0.03, 0.05], [0, 0.1, 0.1, 0.2], "gpu", "GPU", "Indirektes Licht"),
+                makeLvl("Schattenqualität", ["Niedrig", "Mittel", "Hoch", "Ultra"], 2, [0, 0.09, 0.20, 0.34], [0, 0.03, 0.07, 0.12], [0, 0.1, 0.2, 0.4], "gpu", "FPS-Fresser", "Großer Einfluss auf die GPU-Auslastung"),
+                makeLvl("Fern-Schattenqualität", ["Niedrig", "Mittel", "Hoch", "Ultra"], 1, [0, 0.06, 0.13, 0.22], [0, 0.02, 0.05, 0.09], [0, 0.1, 0.1, 0.2], "gpu", "GPU", "Schatten in weiten Landschaften"),
+                makeLvl("SSAO (Umgebungsverdeckung)", ["Aus", "Niedrig", "Mittel", "Hoch", "Ultra"], 2, [0, 0.04, 0.08, 0.13, 0.19], [0, 0, 0, 0, 0], [0, 0.1, 0.1, 0.2, 0.2], "gpu", "GPU", "Kontaktschatten"),
+                makeLvl("Reflexionsqualität", ["Niedrig", "Mittel", "Hoch", "Ultra"], 1, [0, 0.07, 0.16, 0.26], [0, 0.01, 0.03, 0.05], [0, 0.1, 0.2, 0.3], "gpu", "GPU-Fresser", "Spiegelungen auf Wasser und Oberflächen"),
+                makeLvl("Spiegelqualität", ["Niedrig", "Mittel", "Hoch", "Ultra"], 1, [0, 0.04, 0.08, 0.13], [0, 0, 0.01, 0.02], [0, 0.1, 0.1, 0.2], "gpu", "GPU", "Reflektierende Flächen in Gebäuden"),
+                makeLvl("Wasserqualität", ["Niedrig", "Mittel", "Hoch", "Ultra"], 1, [0, 0.07, 0.16, 0.26], [0, 0.01, 0.03, 0.05], [0, 0.1, 0.2, 0.3], "gpu", "GPU-Fresser", "Flüsse, Seen und Wasserphysik"),
+                makeLvl("Volumetrik-Qualität", ["Niedrig", "Mittel", "Hoch", "Ultra"], 1, [0, 0.09, 0.20, 0.34], [0, 0.01, 0.03, 0.05], [0, 0.1, 0.2, 0.3], "gpu", "Starker FPS-Fresser", "Nebel, Rauch und Lichtstrahlen"),
+                makeLvl("Partikelqualität", ["Niedrig", "Mittel", "Hoch", "Ultra"], 2, [0, 0.05, 0.11, 0.19], [0, 0.02, 0.05, 0.09], [0, 0.1, 0.1, 0.2], "gpu", "GPU & CPU", "Funken, Staub und Explosionen"),
+                makeLvl("Tessellation", ["Aus", "Niedrig", "Mittel", "Hoch", "Ultra"], 1, [0, 0.05, 0.11, 0.18, 0.27], [0, 0.01, 0.02, 0.04, 0.06], [0, 0.1, 0.1, 0.2, 0.2], "gpu", "GPU", "Zusätzliche Geometrie auf Bodenflächen"),
+                makePct("Geometrie-Detailgrad", 20, 100, 5, 50, 0.14, 0.28, "cpu", "CPU & GPU", "Beeinflusst Objekt- und Städte-Last"),
+                makePct("Gras-Detailgrad", 10, 100, 5, 45, 0.18, 0.14, "gpu", "GPU", "Dichte der Grasflächen")
               ]
             }
           ]
@@ -966,13 +967,13 @@
               settings: [
                 { name: "Seitenverhältnis / Auflösung", type: "resolution", tag: "gpu", tagText: "GPU-Last", hint: "Wird durch die Steam Machine Ausgabe begrenzt" },
                 { name: "Anzeigemodus", type: "fixed", value: "Vollbild", tag: "cpu", tagText: "Frame-Pacing", hint: "Saubere Vollbildausgabe unter SteamOS" },
-                { name: "Kantenglättungsmodus", type: "levels", levels: ["Keine", "2x MSAA", "4x MSAA", "8x MSAA"], defaultIndex: 2, gpuCost: [0, 0.03, 0.07, 0.14], cpuCost: [0, 0, 0, 0], vramCost: [0, 0.1, 0.2, 0.4], tag: "gpu", tagText: "GPU", hint: "4x MSAA sieht sehr sauber aus und läuft flüssig" },
-                makeLvl("Filtermodus", ["Bilinear", "Trilinear", "Anisotrop 2x", "Anisotrop 4x", "Anisotrop 8x", "Anisotrop 16x"], 5, [0, 0.01, 0.01, 0.02, 0.03, 0.04], [0, 0, 0, 0, 0, 0], [0, 0, 0, 0.1, 0.1, 0.1], "gpu", "GPU", "Anisotrop 16x ist auf der Steam Machine problemlos möglich"),
+                makeLvl("Kantenglättungsmodus", ["Keine", "2x MSAA", "4x MSAA", "8x MSAA"], 2, [0, 0.04, 0.09, 0.18], [0, 0, 0, 0], [0, 0.1, 0.2, 0.4], "gpu", "GPU", "4x MSAA für saubere Kanten, Keine/2x für maximale FPS"),
+                makeLvl("Filtermodus", ["Bilinear", "Trilinear", "Anisotrop 2x", "Anisotrop 4x", "Anisotrop 8x", "Anisotrop 16x"], 5, [0, 0.01, 0.02, 0.03, 0.04, 0.06], [0, 0, 0, 0, 0, 0], [0, 0, 0, 0.1, 0.1, 0.1], "gpu", "GPU", "Anisotrop 16x für scharfe Texturen"),
                 { name: "Warten auf vertikale Sync.", type: "fixed", value: "Deaktiviert (SteamOS Limiter)", tag: "cpu", tagText: "Input-Lag", hint: "Bildrate über SteamOS begrenzen" },
-                makeLvl("Shader-Details", ["Niedrig", "Mittel", "Hoch", "Sehr hoch"], 3, [0, 0.02, 0.04, 0.07], [0, 0, 0, 0], [0, 0.1, 0.1, 0.2], "gpu", "GPU", "Licht- und Portal-Shader"),
-                makeLvl("Effektdetails", ["Niedrig", "Mittel", "Hoch"], 2, [0, 0.02, 0.04], [0, 0.01, 0.02], [0, 0.1, 0.1], "gpu", "GPU", "Partikel und Energieeffekte"),
-                makeLvl("Model-/Texturdetails", ["Niedrig", "Mittel", "Hoch"], 2, [0, 0.02, 0.05], [0, 0, 0], [0, 0.2, 0.5], "vram", "VRAM", "Läuft problemlos im 8-GB-VRAM-Rahmen"),
-                makeLvl("Multicore-Rendering", ["Deaktiviert", "Aktiviert"], 1, [0, -0.05], [0, -0.15], [0, 0], "cpu", "CPU-Bonus", "Unbedingt aktiviert lassen für die 6 Zen-4-Kerne")
+                makeLvl("Shader-Details", ["Niedrig", "Mittel", "Hoch", "Sehr hoch"], 3, [0, 0.03, 0.06, 0.10], [0, 0, 0, 0], [0, 0.1, 0.1, 0.2], "gpu", "GPU", "Licht- und Portal-Shader"),
+                makeLvl("Effektdetails", ["Niedrig", "Mittel", "Hoch"], 2, [0, 0.03, 0.06], [0, 0.01, 0.03], [0, 0.1, 0.1], "gpu", "GPU", "Partikel und Energieeffekte"),
+                makeLvl("Model-/Texturdetails", ["Niedrig", "Mittel", "Hoch"], 2, [0, 0.03, 0.07], [0, 0, 0], [0, 0.2, 0.5], "vram", "VRAM", "Läuft problemlos im 8-GB-VRAM-Rahmen"),
+                makeLvl("Multicore-Rendering", ["Deaktiviert", "Aktiviert"], 1, [0, -0.05], [0, -0.15], [0, 0], "cpu", "CPU-Bonus", "Für die 6 Zen-4-Kerne aktiviert lassen")
               ]
             }
           ]
@@ -988,10 +989,7 @@
           try {
             const parsed = JSON.parse(raw);
             if (Array.isArray(parsed) && parsed.length > 0) {
-              const merged = [];
-              CATALOG_GAMES.forEach((defG) => {
-                merged.push(JSON.parse(JSON.stringify(defG)));
-              });
+              const merged = CATALOG_GAMES.map((defG) => JSON.parse(JSON.stringify(defG)));
               parsed.forEach((pG) => {
                 if (!pG.builtin && !merged.some((m) => m.id === pG.id)) {
                   merged.push(pG);
@@ -1011,7 +1009,7 @@
       function loadPrefs() {
         const raw = safeGetStorage(STORAGE_KEY_PREFS);
         const fallback = {
-          selectedGameId: "kcd1",
+          selectedGameId: "helldivers2",
           resolution: "1080p",
           targetFps: 60,
           focus: "balanced",
@@ -1120,9 +1118,11 @@
         if (game.supportsUpscaling) {
           if (prefs.upscaleMode === "auto") {
             const rawMaxFps = resBaseGpuFps[res] * 0.72;
-            if (rawMaxFps >= targetFps * 1.05 && res === "1080p") {
+            if (focus === "quality" && rawMaxFps >= targetFps * 0.95 && res === "1080p") {
               activeUpscale = "native";
-            } else if (resBaseGpuFps[res] * 0.85 * upscaleGainMap.ultra_quality >= targetFps) {
+            } else if (focus === "fps" && targetFps >= 80) {
+              activeUpscale = res === "2160p" ? "balanced" : "quality";
+            } else if (resBaseGpuFps[res] * 0.85 * upscaleGainMap.ultra_quality >= targetFps && focus === "quality") {
               activeUpscale = "ultra_quality";
             } else if (resBaseGpuFps[res] * 0.85 * upscaleGainMap.quality >= targetFps) {
               activeUpscale = "quality";
@@ -1137,7 +1137,9 @@
         }
 
         const upscaleMultiplier = upscaleGainMap[activeUpscale] || 1.0;
-        let qualityFactor = focus === "quality" ? 0.85 : focus === "balanced" ? 0.62 : 0.42;
+
+        // Klare Basiswerte je Fokus, damit "Max. Bildqualität", "Ausgewogen" und "Stabile FPS" deutlich unterschiedlich reagieren
+        let qualityFactor = focus === "quality" ? 0.92 : focus === "balanced" ? 0.60 : 0.28;
 
         function evaluateAtFactor(qFactor) {
           let totalGpuPenalty = 0;
@@ -1153,10 +1155,10 @@
               if (st.type === "resolution") {
                 const resLabel =
                   res === "1080p"
-                    ? "1920 × 1080 (Full HD)"
+                    ? "1920 × 1080"
                     : res === "1440p"
-                    ? "2560 × 1440 (2K / QHD)"
-                    : "3840 × 2160 (4K UHD)";
+                    ? "2560 × 1440"
+                    : "3840 × 2160";
                 return Object.assign({}, st, { resolvedValue: resLabel });
               }
               if (st.type === "fixed") {
@@ -1167,23 +1169,37 @@
               }
               if (st.type === "upscale_mode") {
                 const modeNames = {
-                  native: "Nativ (100 %)",
-                  ultra_quality: "Ultra-Qualität",
-                  quality: "Qualität",
-                  balanced: "Ausbalanciert",
-                  performance: "Leistung"
+                  native: "NATIV",
+                  ultra_quality: "ULTRA-QUALITÄT",
+                  quality: "QUALITÄT",
+                  balanced: "AUSBALANCIERT",
+                  performance: "LEISTUNG"
                 };
-                return Object.assign({}, st, { resolvedValue: modeNames[activeUpscale] || "Qualität" });
+                return Object.assign({}, st, { resolvedValue: modeNames[activeUpscale] || "QUALITÄT" });
               }
               if (st.type === "levels") {
                 const maxIdx = st.levels.length - 1;
                 let effectiveFactor = qFactor;
-                if (st.tag === "vram" && res !== "1080p") {
-                  effectiveFactor = Math.min(effectiveFactor, 0.66);
+
+                if (st.tag === "vram") {
+                  if (focus === "quality" && res === "1080p" && !(game.hasHdPackOption && prefs.hdPack)) {
+                    effectiveFactor = Math.max(effectiveFactor, 0.85);
+                  } else if (res !== "1080p" || (game.hasHdPackOption && prefs.hdPack)) {
+                    effectiveFactor = Math.min(effectiveFactor, 0.62);
+                  }
+                } else if (focus === "fps") {
+                  // Bei "Stabile FPS" gezielt große FPS-Fresser und CPU-Regler deutlich absenken
+                  if (st.tagText && (st.tagText.includes("FPS-Fresser") || st.tagText.includes("CPU") || st.tagText.includes("VRS") || st.tagText.includes("Dynamisch"))) {
+                    effectiveFactor = Math.min(effectiveFactor, 0.20);
+                  } else {
+                    effectiveFactor = Math.min(effectiveFactor, 0.35);
+                  }
+                } else if (focus === "balanced") {
+                  if (st.tagText && st.tagText.includes("FPS-Fresser")) {
+                    effectiveFactor = Math.min(effectiveFactor, 0.50);
+                  }
                 }
-                if (focus === "fps" && (st.tag === "gpu" || st.tag === "cpu")) {
-                  effectiveFactor *= 0.82;
-                }
+
                 const idx = Math.max(0, Math.min(maxIdx, Math.round(effectiveFactor * maxIdx)));
                 totalGpuPenalty += (st.gpuCost && st.gpuCost[idx]) || 0;
                 totalCpuPenalty += (st.cpuCost && st.cpuCost[idx]) || 0;
@@ -1192,13 +1208,16 @@
               }
               if (st.type === "percent") {
                 if (st.defaultVal === 0 && st.min === 0) {
-                  return Object.assign({}, st, { resolvedValue: "0 %" });
+                  return Object.assign({}, st, { resolvedValue: "0" });
                 }
                 if (st.name === "Schärfe") {
-                  return Object.assign({}, st, { resolvedValue: (st.defaultVal || 75) + " %" });
+                  const sharpVal = focus === "fps" ? 65 : focus === "balanced" ? 80 : 90;
+                  return Object.assign({}, st, { resolvedValue: sharpVal + " %" });
                 }
                 let effectiveFactor = qFactor;
-                if (st.tag === "cpu" && targetFps >= 75) {
+                if (focus === "fps" && st.tag === "cpu") {
+                  effectiveFactor = Math.min(effectiveFactor, 0.25);
+                } else if (st.tag === "cpu" && targetFps >= 75) {
                   effectiveFactor = Math.min(effectiveFactor, 0.45);
                 }
                 const rawPct = st.min + effectiveFactor * (st.max - st.min);
@@ -1239,8 +1258,8 @@
         }
 
         let result = evaluateAtFactor(qualityFactor);
-        while (result.avgFps < targetFps && qualityFactor > 0.02) {
-          qualityFactor = Math.max(0, qualityFactor - 0.06);
+        while (result.avgFps < targetFps && qualityFactor > 0.0) {
+          qualityFactor = Math.max(0, qualityFactor - 0.05);
           result = evaluateAtFactor(qualityFactor);
         }
 
@@ -1278,7 +1297,7 @@
           };
           renderModeLabel.textContent = labels[activeUpscale] || "Skalierung aktiv";
         } else {
-          renderModeLabel.textContent = "100 % Nativ (ohne System-FSR)";
+          renderModeLabel.textContent = "100 % Nativ";
         }
 
         const banner = document.getElementById("adviceBanner");
@@ -1313,7 +1332,7 @@
           }
         } else if (result.avgFps >= targetFps) {
           banner.className = "banner good";
-          titleEl.textContent = "Ziel erreicht: ~" + result.avgFps + " FPS in " + res + " stabil machbar";
+          titleEl.textContent = "Ziel erreicht: ~" + result.avgFps + " FPS in " + res + " machbar";
           textEl.textContent = "Die 28 RDNA-3-CUs und 6 Zen-4-Kerne erreichen das Ziel von " + targetFps + " Hz mit den unten aufgeführten Einstellungen.";
         } else if (result.avgFps >= targetFps * 0.85) {
           banner.className = "banner warn";
@@ -1572,9 +1591,9 @@
               settings: [
                 { name: "Auflösung", type: "resolution", tag: "gpu", tagText: "GPU-Hauptlast", hint: "Ausgabeauflösung der Steam Machine" },
                 { name: "Anzeigemodus", type: "fixed", value: "Vollbild", tag: "cpu", tagText: "Frame-Pacing", hint: "Saubere Ausgabe unter SteamOS" },
-                makeLvl("Texturqualität", ["Niedrig", "Mittel", "Hoch", "Ultra"], 2, [0, 0.02, 0.04, 0.07], [0, 0, 0, 0], [0, 0.4, 1.0, 1.8], "vram", "VRAM", "8-GB-VRAM-Budget beachten"),
-                makeLvl("Schattenqualität", ["Niedrig", "Mittel", "Hoch", "Ultra"], 2, [0, 0.08, 0.16, 0.28], [0, 0.02, 0.05, 0.09], [0, 0.1, 0.2, 0.4], "gpu", "FPS-Fresser", "Einer der stärksten GPU-Hebel"),
-                makeLvl("Effekt- & Sichtweite", ["Niedrig", "Mittel", "Hoch", "Ultra"], 2, [0, 0.05, 0.11, 0.20], [0, 0.04, 0.09, 0.16], [0, 0.1, 0.2, 0.3], "cpu", "CPU & GPU", "Beeinflusst Weitsicht und Effekte")
+                makeLvl("Texturqualität", ["Niedrig", "Mittel", "Hoch", "Ultra"], 2, [0, 0.03, 0.06, 0.10], [0, 0, 0, 0], [0, 0.4, 1.0, 1.8], "vram", "VRAM", "8-GB-VRAM-Budget beachten"),
+                makeLvl("Schattenqualität", ["Niedrig", "Mittel", "Hoch", "Ultra"], 2, [0, 0.09, 0.19, 0.32], [0, 0.03, 0.06, 0.11], [0, 0.1, 0.2, 0.4], "gpu", "FPS-Fresser", "Einer der stärksten GPU-Hebel"),
+                makeLvl("Effekt- & Sichtweite", ["Niedrig", "Mittel", "Hoch", "Ultra"], 2, [0, 0.06, 0.13, 0.23], [0, 0.05, 0.11, 0.19], [0, 0.1, 0.2, 0.3], "cpu", "CPU & GPU", "Beeinflusst Weitsicht und Effekte")
               ]
             }
           ]
